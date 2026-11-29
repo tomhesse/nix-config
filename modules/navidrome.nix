@@ -13,7 +13,7 @@
       ];
 
       virtualisation.oci-containers.containers.navidrome = {
-        image = "ghcr.io/navidrome/navidrome:0.64.2";
+        image = "ghcr.io/navidrome/navidrome:0.65.0";
 
         networks = [ "edge" ];
 
