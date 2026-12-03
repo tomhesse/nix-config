@@ -4,12 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A NixOS + home-manager flake for five machines, built with the **dendritic pattern**:
+A NixOS + home-manager flake for four machines, built with the **dendritic pattern**:
 every file under `modules/` is a flake-parts module, auto-imported by `import-tree`.
 There is no central module list — adding a file to `modules/` is enough to load it.
 
-Hosts: `loki` (Framework 13 laptop), `tyr` (desktop), `mimir` (home server),
-`installer` (ISO), `fenrir` (home-manager only, on Ubuntu/WSL).
+Hosts: `loki` (Framework 13 laptop), `tyr` (desktop), `installer` (ISO),
+`fenrir` (home-manager only, on Ubuntu/WSL).
 
 ## Commands
 
@@ -62,12 +62,13 @@ should disappear when the module is deleted.
 Corollaries:
 
 - **The owner never mentions its guests.** `vscode.nix` knows nothing about Claude,
-  `git.nix` nothing about delta, `authelia.nix` nothing about immich.
-- **A shared mechanism is used, it does not reach in.** Authelia, `notify-failure` and
-  the unfree allowlist expose something others opt into (`authelia.oidc.clients.immich`,
-  `onFailure = [ "notify-failure@%N.service" ]`, `allowedUnfree = [ "steam" ]`). The
-  mechanism never lists its users, so it has to expose a mergeable option or attribute.
-  Ask who decides: delta decides gh's pager; restic decides it wants alerts.
+  `git.nix` nothing about delta, `msmtp.nix` nothing about restic.
+- **A shared mechanism is used, it does not reach in.** `notify-failure`, `msmtp` and
+  the unfree allowlist expose something others opt into
+  (`onFailure = [ "notify-failure@%N.service" ]`, `config.msmtp.adminAddress`,
+  `allowedUnfree = [ "steam" ]`). The mechanism never lists its users, so it has to
+  expose a mergeable option or attribute. Ask who decides: delta decides gh's pager;
+  restic decides it wants alerts.
 - **Host files stay thin.** A host sets what is specific to the machine (hostname,
   monitors, disks, which offsite account). Wiring that holds for every host running a
   feature belongs in the feature.
@@ -76,10 +77,11 @@ Corollaries:
 
 ### Dependency imports
 
-A module imports what it references by name and cannot run without: every container on
-the `edge` network imports `self.modules.nixos.podman`, Authelia imports `nixos.lldap`,
-Traefik imports `nixos.socket-proxy`, each Authelia-protected service imports
-`nixos.authelia`. Soft references (Traefik labels) are not imports.
+A module imports what it references by name and cannot run without: `restic`, `sanoid`,
+`syncoid` and `auto-upgrade` import `self.modules.nixos.notify-failure`, which in turn
+imports `nixos.msmtp`; `zfs` and `smartd` import `nixos.msmtp` for their own alerts;
+`vscodium` imports `homeManager.gnome-keyring`. Settings merged into another module's
+options are not imports.
 
 This only works because `modules/flake/modules.nix` gives every `flake.modules.*` a
 module-system `key`, so repeated imports deduplicate instead of declaring the same
@@ -93,7 +95,7 @@ Modules compose into roles, which hosts import:
 
 ```
 base ← desktop ← (loki, tyr)
-base ← server  ← mimir
+base ← server
 base ← cli     ← fenrir (homeManager only)
 ```
 
@@ -142,7 +144,7 @@ the human. Three scopes, each with its own rule in `.sops.yaml`:
 
 Host-specific secrets are referenced with an explicit
 `sopsFile = ./hosts/${config.networking.hostName}/secrets/nixos.yaml` (see
-`modules/traefik.nix`). After editing `.sops.yaml`, run `just sops-rekey`.
+`modules/restic.nix`). After editing `.sops.yaml`, run `just sops-rekey`.
 
 ### Impermanence
 
@@ -151,27 +153,8 @@ Host-specific secrets are referenced with an explicit
 not declared in `environment.persistence."/persistent"` or
 `home.persistence."/persistent"` is lost. A new module that stores state must declare its
 paths. Helpers on those hosts: `persist-cleanup --dry-run` (finds undeclared paths in the
-store) and `btrfs-diff`. `mimir` has a persistent root and does not import
+store) and `btrfs-diff`. A host with a persistent root does not import
 `self.modules.nixos.impermanence`.
-
-### Server services (mimir)
-
-Services are podman containers under `virtualisation.oci-containers.containers.<name>`,
-on the `edge` network, routed by Traefik via docker labels, and fronted by Authelia +
-lldap for SSO. Conventions visible across `modules/jellyfin.nix`, `arr.nix`,
-`traefik.nix`:
-
-- `domain = "shrimphouse.xyz"` as a local `let` binding per module
-- a fixed `uid`, with a matching system user/group, and `tmpfiles.rules` for state dirs
-- `systemd.services.podman-<name>` gets `after = [ "zfs-mount.service" ]` and
-  `unitConfig.AssertPathIsMountPoint` for its `/srv` paths
-- hardening: `capabilities.ALL = false`, `--read-only`, `--security-opt=no-new-privileges`
-- `authelia.adminDomains = [ "<app>.${domain}" ]` to put a service behind SSO
-- secrets reach containers through `sops.templates.*` + `environmentFiles`, with
-  `restartUnits`
-
-Image tags are plain pinned strings so Renovate's regex manager can bump them, and CI
-verifies every tag still exists with skopeo. Keep the literal `"host/path:tag"` shape.
 
 ## Conventions
 
@@ -183,4 +166,4 @@ verifies every tag still exists with skopeo. Keep the literal `"host/path:tag"` 
 - Claude Code's own settings for this machine are declared in `modules/claude/default.nix`
   (home-manager), not in `.claude/settings.json`.
 - Commits are conventional with a module-name scope: `feat(claude): …`,
-  `fix(networkmanager): …`, `chore(jellyfin): …`. Scope matches the module file name.
+  `fix(networkmanager): …`, `chore(restic): …`. Scope matches the module file name.

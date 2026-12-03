@@ -8,7 +8,6 @@ NixOS configuration using the dendritic flake pattern
 |------|------|-------------|
 | installer | ISO | Minimal installer with SSH access |
 | loki | Laptop | Framework 13 |
-| mimir | Server | Home server |
 | tyr | Desktop | Workstation |
 | fenrir | Non-NixOS workstation (Ubuntu/WSL) | Home-manager only |
 
@@ -55,8 +54,8 @@ nix build .#installer-iso
    just gen-host-key <hostname>
    ```
 
-   Hosts with a persistent root (no impermanence, e.g. `mimir`) keep the key at the
-   standard location instead:
+   Hosts with a persistent root (no impermanence) keep the key at the standard
+   location instead:
 
    ```bash
    just gen-host-key <hostname> etc/ssh
@@ -149,9 +148,9 @@ Bootloader choice is per host, not part of `base`:
 | Module | Hosts | Notes |
 |--------|-------|-------|
 | `limine` | loki, tyr | Signs its own boot files for Secure Boot |
-| `grub` | mimir | UEFI, mirrored ESPs across the ZFS root mirror |
+| `grub` | — | UEFI, mirrored ESPs across a ZFS root mirror |
 
-`mimir` uses GRUB solely because `boot.loader.grub.mirroredBoots` handles a
+GRUB exists solely because `boot.loader.grub.mirroredBoots` handles a
 redundant ESP natively — a ZFS root mirror gives redundant data but not a
 redundant EFI partition, and Limine has no equivalent. Each SSD carries its own
 ESP (`/boot1`, `/boot2`) with its own GRUB core image, `grub.cfg` and copied
