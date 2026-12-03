@@ -17,10 +17,16 @@
       programs.fzf = {
         enable = true;
         defaultCommand = "${fd} --type=f --hidden --strip-cwd-prefix --exclude .git";
-        fileWidgetCommand = config.programs.fzf.defaultCommand;
-        fileWidgetOptions = [ "--preview '${bat} -n --color=always --line-range :500 {}'" ];
-        changeDirWidgetCommand = "${fd} --type=d --hidden --strip-cwd-prefix --exclude .git";
-        changeDirWidgetOptions = [ "--preview '${eza} --tree --color=always {} | ${head} -200'" ];
+
+        fileWidget = {
+          command = config.programs.fzf.defaultCommand;
+          options = [ "--preview '${bat} -n --color=always --line-range :500 {}'" ];
+        };
+
+        changeDirWidget = {
+          command = "${fd} --type=d --hidden --strip-cwd-prefix --exclude .git";
+          options = [ "--preview '${eza} --tree --color=always {} | ${head} -200'" ];
+        };
       };
     };
 }
