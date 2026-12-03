@@ -178,6 +178,13 @@
 
       accounts.email.accounts."contact@tomhesse.xyz" = {
         himalaya.enable = true;
+
+        # Himalaya negotiates no SASL mechanism of its own, so the account has to
+        # name the one its password command feeds. mailbox.org takes a normal
+        # password over implicit TLS on both ports.
+        imap.authentication = "plain";
+        smtp.authentication = "plain";
+
         passwordCommand = [
           (lib.getExe' pkgs.coreutils "cat")
           osConfig.sops.secrets."services/hermes/mail-password".path

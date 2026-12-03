@@ -21,7 +21,7 @@ in
 
   config = {
     flake-file.inputs = {
-      nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
+      nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
       nixpkgs-lib.follows = "nixpkgs";
       nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     };
