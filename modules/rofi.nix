@@ -9,8 +9,8 @@
 
       programs.rofi = {
         enable = true;
-        font = "Fira Sans 12";
-        extraConfig = {
+        settings = {
+          font = "Fira Sans 12";
           run-command = "uwsm app -- {cmd}";
           kb-row-up = "Up,Alt+k";
           kb-row-down = "Down,Alt+j";
