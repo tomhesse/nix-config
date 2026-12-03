@@ -124,7 +124,7 @@ inline via `flake-file.inputs.<name>`, colocated with the module that uses it (e
 `modules/sops/default.nix` declares `sops-nix`). After changing those, run
 `nix run .#write-flake`; CI fails on drift via the `check-flake-file` check.
 
-`nixpkgs` is the `nixos-26.05` release.
+`nixpkgs` is the `nixos-26.11` release.
 
 ### Unfree packages
 
