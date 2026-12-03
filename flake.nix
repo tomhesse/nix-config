@@ -27,7 +27,7 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     hermes-agent = {
-      url = "github:NousResearch/hermes-agent/v0.23.3";
+      url = "github:NousResearch/hermes-agent/v0.23.6";
       inputs = {
         flake-parts.follows = "flake-parts";
         home-manager.follows = "home-manager";
