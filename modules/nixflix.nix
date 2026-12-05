@@ -133,6 +133,7 @@
             misc = {
               api_key._secret = serviceSecret "sabnzbd/api-key";
               nzb_key._secret = serviceSecret "sabnzbd/nzb-key";
+              web_color = "Auto";
             };
 
             servers = [
