@@ -105,6 +105,12 @@
               root = legacy "/";
               nix = legacy "/nix";
 
+              downloads = dataset {
+                mountpoint = "/srv/downloads";
+                quota = "60G";
+                recordsize = "1M";
+              };
+
               reserved = container {
                 mountpoint = "none";
                 refreservation = "44G";
