@@ -110,7 +110,7 @@ nix build .#installer-iso
 10. Rebuild once for Limine to sign the boot files (optional, secure boot only):
 
     ```bash
-    just update <hostname> <user@target>
+    just switch <hostname>
     ```
 
 11. Clean up temporary key material:
@@ -265,10 +265,35 @@ To update a specific input:
 nix flake update <input>
 ```
 
-### Updating a deployed host
+### Rebuilding a deployed host
+
+Each recipe is named after its `nixos-rebuild` verb and builds on the target
+itself:
 
 ```bash
-just update <hostname> <user@target>
+just dry-activate <hostname>   # report what would change, activate nothing
+just test <hostname>           # activate, leaving the boot default alone
+just boot <hostname>           # stage for the next boot
+just switch <hostname>         # activate and make it the boot default
+```
+
+To see what is already on a host:
+
+```bash
+just list-generations <hostname>
+```
+
+To boot into a staged configuration:
+
+```bash
+just reboot <hostname>
+```
+
+The target defaults to the hostname and ssh picks the user. Pass one explicitly
+to override it:
+
+```bash
+just switch <hostname> <user@target>
 ```
 
 ### Rebuilding locally

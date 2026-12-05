@@ -45,6 +45,29 @@ _deploy host target facter:
 clean-keys:
     rm -rf /tmp/extra-files
 
-# Update a deployed host remotely
-update host target:
-    nixos-rebuild switch --flake .#{{host}} --build-host {{target}} --target-host {{target}} --ask-sudo-password
+# Show what a configuration would change on a deployed host
+dry-activate host target=host: (_rebuild "dry-activate" host target)
+
+# Activate a configuration on a deployed host without touching the bootloader
+test host target=host: (_rebuild "test" host target)
+
+# Stage a configuration on a deployed host for its next boot
+boot host target=host: (_rebuild "boot" host target)
+
+# Activate a configuration on a deployed host and make it the boot default
+switch host target=host: (_rebuild "switch" host target)
+
+# nixos-rebuild list-generations reads the local profile and ignores
+# --target-host, so this has to run on the host itself.
+[doc("List the generations on a deployed host")]
+list-generations target:
+    ssh {{target}} -- nixos-rebuild list-generations
+
+# Reboot a deployed host
+[confirm]
+reboot target:
+    ssh -t {{target}} -- sudo systemctl reboot
+
+[private]
+_rebuild operation host target:
+    nixos-rebuild {{operation}} --flake .#{{host}} --build-host {{target}} --target-host {{target}} --ask-sudo-password
