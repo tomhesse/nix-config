@@ -15,6 +15,13 @@
       };
 
       prowlarrHost = "${config.nixflix.prowlarr.subdomain}.${config.nixflix.reverseProxy.domain}";
+
+      indexerKey = name: config.sops.secrets."services/prowlarr/indexers/${name}".path;
+
+      limitedTo = queries: grabs: {
+        "baseSettings.queryLimit" = queries;
+        "baseSettings.grabLimit" = grabs;
+      };
     in
     {
       imports = [
@@ -52,6 +59,41 @@
               authenticationMethod = "external";
               username = null;
             };
+
+            indexers = [
+              {
+                name = "NZBgeek";
+                apiKey._secret = indexerKey "nzbgeek";
+                priority = 10;
+              }
+              {
+                name = "altHUB";
+                apiKey._secret = indexerKey "althub";
+                priority = 10;
+              }
+              {
+                name = "AnimeTosho (Usenet)";
+                # The original feed.animetosho.org shut down; the preset still points at it.
+                baseUrl = "https://feed.animetosho.net";
+                priority = 10;
+              }
+              (
+                {
+                  name = "NinjaCentral";
+                  apiKey._secret = indexerKey "ninjacentral";
+                  priority = 20;
+                }
+                // limitedTo 2000 450
+              )
+              (
+                {
+                  name = "DrunkenSlug";
+                  apiKey._secret = indexerKey "drunkenslug";
+                  priority = 30;
+                }
+                // limitedTo 1000 100
+              )
+            ];
           };
         };
       };
@@ -65,6 +107,14 @@
         ${prowlarrHost}.locations."/".extraConfig = lib.mkAfter config.authelia.nginxAuthRequest;
       };
 
-      sops.secrets."services/prowlarr/api-key" = hostSecret;
+      sops.secrets = {
+        "services/prowlarr/api-key" = hostSecret;
+      }
+      // lib.genAttrs (map (name: "services/prowlarr/indexers/${name}") [
+        "althub"
+        "drunkenslug"
+        "ninjacentral"
+        "nzbgeek"
+      ]) (_: hostSecret);
     };
 }
