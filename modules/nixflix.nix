@@ -1,5 +1,7 @@
 { inputs, self, ... }:
 {
+  allowedUnfree = [ "unrar" ];
+
   flake-file.inputs.nixflix = {
     url = "github:kiriwalawren/nixflix/v6.0.0";
     inputs.nixpkgs.follows = "nixpkgs";
@@ -14,9 +16,16 @@
         sopsFile = ./hosts/${config.networking.hostName}/secrets/nixos.yaml;
       };
 
-      prowlarrHost = "${config.nixflix.prowlarr.subdomain}.${config.nixflix.reverseProxy.domain}";
+      hostOf = subdomain: "${subdomain}.${config.nixflix.reverseProxy.domain}";
 
-      indexerKey = name: config.sops.secrets."services/prowlarr/indexers/${name}".path;
+      forwardAuthHosts = map hostOf [
+        config.nixflix.prowlarr.subdomain
+        config.nixflix.usenetClients.sabnzbd.subdomain
+      ];
+
+      serviceSecret = name: config.sops.secrets."services/${name}".path;
+
+      indexerKey = name: serviceSecret "prowlarr/indexers/${name}";
 
       limitedTo = queries: grabs: {
         "baseSettings.queryLimit" = queries;
@@ -53,7 +62,7 @@
           enable = true;
 
           config = {
-            apiKey._secret = config.sops.secrets."services/prowlarr/api-key".path;
+            apiKey._secret = serviceSecret "prowlarr/api-key";
 
             hostConfig = {
               authenticationMethod = "external";
@@ -96,25 +105,39 @@
             ];
           };
         };
+
+        usenetClients.sabnzbd = {
+          enable = true;
+
+          settings.misc = {
+            api_key._secret = serviceSecret "sabnzbd/api-key";
+            nzb_key._secret = serviceSecret "sabnzbd/nzb-key";
+          };
+        };
       };
 
-      authelia.adminDomains = [ prowlarrHost ];
+      authelia.adminDomains = forwardAuthHosts;
 
       services.nginx.virtualHosts = {
         # nixflix's server-level `return 444` would preempt the nginx module's 404 location.
         "_".extraConfig = lib.mkForce "";
-
-        ${prowlarrHost}.locations."/".extraConfig = lib.mkAfter config.authelia.nginxAuthRequest;
-      };
-
-      sops.secrets = {
-        "services/prowlarr/api-key" = hostSecret;
       }
-      // lib.genAttrs (map (name: "services/prowlarr/indexers/${name}") [
-        "althub"
-        "drunkenslug"
-        "ninjacentral"
-        "nzbgeek"
-      ]) (_: hostSecret);
+      // lib.genAttrs forwardAuthHosts (_: {
+        locations."/".extraConfig = lib.mkAfter config.authelia.nginxAuthRequest;
+      });
+
+      sops.secrets = lib.genAttrs (
+        [
+          "services/prowlarr/api-key"
+          "services/sabnzbd/api-key"
+          "services/sabnzbd/nzb-key"
+        ]
+        ++ map (name: "services/prowlarr/indexers/${name}") [
+          "althub"
+          "drunkenslug"
+          "ninjacentral"
+          "nzbgeek"
+        ]
+      ) (_: hostSecret);
     };
 }
