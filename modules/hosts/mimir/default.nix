@@ -5,9 +5,11 @@
     {
       imports = [
         self.diskoConfigurations.mimir
+        self.modules.nixos.authelia
         self.modules.nixos.common-cpu-intel
         self.modules.nixos.common-pc-ssd
         self.modules.nixos.grub
+        self.modules.nixos.lldap
         self.modules.nixos.nginx
         self.modules.nixos.server
         self.modules.nixos.smartd
