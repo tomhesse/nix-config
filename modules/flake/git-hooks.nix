@@ -61,6 +61,7 @@
           "lazer"
           "ND"
           "ADN"
+          "shs"
         ];
         exclude = [
           "*.jwe"
