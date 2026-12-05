@@ -32,6 +32,20 @@
         };
       };
 
+      dataset = options: {
+        type = "zfs_fs";
+        inherit options;
+      };
+
+      container =
+        options:
+        dataset (
+          {
+            canmount = "off";
+          }
+          // options
+        );
+
       legacy = mountpoint: {
         type = "zfs_fs";
         options.mountpoint = "legacy";
@@ -91,13 +105,9 @@
               root = legacy "/";
               nix = legacy "/nix";
 
-              reserved = {
-                type = "zfs_fs";
-                options = {
-                  canmount = "off";
-                  mountpoint = "none";
-                  refreservation = "44G";
-                };
+              reserved = container {
+                mountpoint = "none";
+                refreservation = "44G";
               };
             };
           };
@@ -107,6 +117,41 @@
             mode = "raidz1";
             options.ashift = "12";
             rootFsOptions = poolOptions "off";
+
+            datasets = {
+              media = container {
+                mountpoint = "/srv/media";
+                recordsize = "1M";
+              };
+
+              "media/music" = dataset {
+                mountpoint = "/srv/media/music";
+              };
+
+              "media/video" = container {
+                mountpoint = "/srv/media/video";
+              };
+
+              "media/video/anime" = container {
+                mountpoint = "/srv/media/video/anime";
+              };
+
+              "media/video/anime/movies" = dataset {
+                mountpoint = "/srv/media/video/anime/movies";
+              };
+
+              "media/video/anime/shows" = dataset {
+                mountpoint = "/srv/media/video/anime/shows";
+              };
+
+              "media/video/movies" = dataset {
+                mountpoint = "/srv/media/video/movies";
+              };
+
+              "media/video/shows" = dataset {
+                mountpoint = "/srv/media/video/shows";
+              };
+            };
           };
         };
       };
