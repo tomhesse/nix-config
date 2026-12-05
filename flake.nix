@@ -40,6 +40,10 @@
     impermanence.url = "github:nix-community/impermanence";
     import-tree.url = "github:denful/import-tree";
     luciole.url = "github:noctalia-dev/luciole/cachix";
+    nixflix = {
+      url = "github:kiriwalawren/nixflix/v6.0.0";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixos-hardware.url = "github:NixOS/nixos-hardware";
     nixpkgs.url = "github:nixos/nixpkgs/nixos-26.11";
     nixpkgs-lib.follows = "nixpkgs";
