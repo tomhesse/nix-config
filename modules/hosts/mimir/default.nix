@@ -9,6 +9,7 @@
         self.modules.nixos.common-pc-ssd
         self.modules.nixos.grub
         self.modules.nixos.server
+        self.modules.nixos.smartd
         self.modules.nixos.user-thesse
         self.modules.nixos.zfs
       ];
