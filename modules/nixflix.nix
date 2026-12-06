@@ -289,6 +289,11 @@
         sonarr = oidcApp "sonarr" oidcApps.sonarr;
         sonarr-anime = oidcApp "sonarr-anime" oidcApps.sonarr-anime;
 
+        recyclarr = {
+          enable = true;
+          cleanupUnmanagedProfiles.enable = true;
+        };
+
         usenetClients.sabnzbd = {
           enable = true;
 
