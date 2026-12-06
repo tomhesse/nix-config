@@ -227,7 +227,6 @@
           onHealthIssue = true;
           onHealthRestored = true;
           onManualInteractionRequired = true;
-          includeHealthWarnings = true;
         };
 
       sonarrEmail =
