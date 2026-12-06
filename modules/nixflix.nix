@@ -305,6 +305,8 @@
             policy.isAdministrator = true;
           };
 
+          plugins."Intro Skipper".enable = true;
+
           plugins."LDAP Authentication" = {
             enable = true;
             apiName = "LDAP-Auth";
