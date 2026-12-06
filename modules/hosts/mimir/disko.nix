@@ -106,6 +106,7 @@
               nix = legacy "/nix";
 
               downloads = dataset {
+                compression = "off";
                 mountpoint = "/srv/downloads";
                 quota = "60G";
                 recordsize = "1M";
