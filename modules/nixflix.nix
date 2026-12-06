@@ -343,6 +343,20 @@
         }) oidcApps;
       };
 
+      systemd.tmpfiles.settings."10-sabnzbd-categories" =
+        let
+          sabnzbd = config.nixflix.usenetClients.sabnzbd;
+        in
+        lib.listToAttrs (
+          map (category: {
+            name = "${sabnzbd.settings.misc.complete_dir}/${category.dir}";
+            value.d = {
+              inherit (sabnzbd) user group;
+              mode = "0775";
+            };
+          }) (lib.filter (category: category.dir != "") sabnzbd.settings.categories)
+        );
+
       services.nginx.virtualHosts = {
         # nixflix's server-level `return 444` would preempt the nginx module's 404 location.
         "_".extraConfig = lib.mkForce "";
