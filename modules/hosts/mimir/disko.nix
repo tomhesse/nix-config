@@ -105,13 +105,6 @@
               root = legacy "/";
               nix = legacy "/nix";
 
-              downloads = dataset {
-                compression = "off";
-                mountpoint = "/srv/downloads";
-                quota = "100G";
-                recordsize = "1M";
-              };
-
               reserved = container {
                 mountpoint = "none";
                 refreservation = "44G";
@@ -126,37 +119,13 @@
             rootFsOptions = poolOptions "off";
 
             datasets = {
-              media = container {
-                mountpoint = "/srv/media";
+              data = dataset {
+                mountpoint = "/srv/data";
                 recordsize = "1M";
               };
 
-              "media/music" = dataset {
-                mountpoint = "/srv/media/music";
-              };
-
-              "media/video" = container {
-                mountpoint = "/srv/media/video";
-              };
-
-              "media/video/anime" = container {
-                mountpoint = "/srv/media/video/anime";
-              };
-
-              "media/video/anime/movies" = dataset {
-                mountpoint = "/srv/media/video/anime/movies";
-              };
-
-              "media/video/anime/shows" = dataset {
-                mountpoint = "/srv/media/video/anime/shows";
-              };
-
-              "media/video/movies" = dataset {
-                mountpoint = "/srv/media/video/movies";
-              };
-
-              "media/video/shows" = dataset {
-                mountpoint = "/srv/media/video/shows";
+              "data/music" = dataset {
+                mountpoint = "/srv/data/media/music";
               };
             };
           };

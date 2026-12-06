@@ -25,22 +25,13 @@
 
       serviceSecret = name: config.sops.secrets."services/${name}".path;
 
-      video = "/srv/media/video";
-
       oidcApps = {
-        sonarr = {
-          title = "Sonarr";
-          mediaDirs = [ "${video}/shows" ];
-        };
-        sonarr-anime = {
-          title = "Sonarr Anime";
-          mediaDirs = [ "${video}/anime/shows" ];
-        };
+        sonarr = "Sonarr";
+        sonarr-anime = "Sonarr Anime";
       };
 
-      oidcApp = name: app: {
+      oidcApp = name: {
         enable = true;
-        inherit (app) mediaDirs;
 
         config = {
           apiKey._secret = serviceSecret "${name}/api-key";
@@ -263,8 +254,8 @@
       nixflix = {
         enable = true;
 
-        mediaDir = "/srv/media";
-        downloadsDir = "/srv/downloads";
+        mediaDir = "/srv/data/media";
+        downloadsDir = "/srv/data";
 
         mediaUsers = [ "thesse" ];
 
@@ -325,8 +316,8 @@
           };
         };
 
-        sonarr = oidcApp "sonarr" oidcApps.sonarr;
-        sonarr-anime = oidcApp "sonarr-anime" oidcApps.sonarr-anime;
+        sonarr = oidcApp "sonarr";
+        sonarr-anime = oidcApp "sonarr-anime";
 
         recyclarr = {
           enable = true;
@@ -410,7 +401,7 @@
 
           environmentFile = config.sops.templates."navidrome-env".path;
 
-          settings.MusicFolder = "/srv/media/music";
+          settings.MusicFolder = "${config.nixflix.mediaDir}/music";
 
           users.thesse = {
             userName = "thesse";
@@ -505,8 +496,8 @@
       authelia = {
         adminDomains = forwardAuthHosts;
 
-        oidcClients = lib.mapAttrs (name: app: {
-          name = app.title;
+        oidcClients = lib.mapAttrs (name: title: {
+          name = title;
           redirectUris = [ "https://${hostOf config.nixflix.${name}.subdomain}/signin-oidc" ];
           secretDigest = "services/${name}/oidc-client-secret-digest";
         }) oidcApps;
