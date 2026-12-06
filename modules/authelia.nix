@@ -289,6 +289,8 @@
               client_secret = config.sops.placeholder.${client.secretDigest};
               public = false;
               authorization_policy = "admins";
+              consent_mode = "pre-configured";
+              pre_configured_consent_duration = "1 month";
               require_pkce = true;
               pkce_challenge_method = "S256";
               redirect_uris = client.redirectUris;
