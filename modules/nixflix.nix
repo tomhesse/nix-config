@@ -405,6 +405,20 @@
           };
         };
 
+        navidrome = {
+          enable = true;
+
+          environmentFile = config.sops.templates."navidrome-env".path;
+
+          settings.MusicFolder = "/srv/media/music";
+
+          users.thesse = {
+            userName = "thesse";
+            isAdmin = true;
+            password._secret = serviceSecret "navidrome/admin-password";
+          };
+        };
+
         seerr = {
           enable = true;
 
@@ -527,6 +541,10 @@
           "services/jellyfin/ldap-password"
           "services/jellyfin/subdl-api-key"
           "services/jellyfin/subsource-api-key"
+          "services/navidrome/admin-password"
+          "services/navidrome/lastfm-api-key"
+          "services/navidrome/lastfm-api-secret"
+          "services/navidrome/password-encryption-key"
           "services/prowlarr/api-key"
           "services/sabnzbd/api-key"
           "services/sabnzbd/nzb-key"
@@ -551,5 +569,18 @@
           "services/sabnzbd/servers/${name}/password"
         ]) usenetServers
       ) (_: hostSecret);
+
+      sops.templates."navidrome-env" = {
+        content =
+          let
+            secret = name: config.sops.placeholder."services/navidrome/${name}";
+          in
+          ''
+            ND_LASTFM_APIKEY=${secret "lastfm-api-key"}
+            ND_LASTFM_SECRET=${secret "lastfm-api-secret"}
+            ND_PASSWORDENCRYPTIONKEY=${secret "password-encryption-key"}
+          '';
+        restartUnits = [ "navidrome.service" ];
+      };
     };
 }
