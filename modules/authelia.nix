@@ -6,6 +6,12 @@
       domain = "shrimphouse.xyz";
 
       address = "127.0.0.1:9091";
+
+      instance = config.services.authelia.instances.main;
+
+      unit = "authelia-${instance.name}.service";
+
+      hasOidcClients = config.authelia.oidcClients != { };
     in
     {
       imports = [
@@ -19,6 +25,31 @@
           type = lib.types.listOf lib.types.str;
           default = [ ];
           description = "Hostnames that require two-factor authentication for the admins group.";
+        };
+
+        oidcClients = lib.mkOption {
+          type = lib.types.attrsOf (
+            lib.types.submodule {
+              options = {
+                name = lib.mkOption {
+                  type = lib.types.str;
+                  description = "Name shown on the consent screen.";
+                };
+
+                redirectUris = lib.mkOption {
+                  type = lib.types.listOf lib.types.str;
+                  description = "Callback URLs the client may redirect to.";
+                };
+
+                secretDigest = lib.mkOption {
+                  type = lib.types.str;
+                  description = "Name of the sops secret holding the hashed client secret, declared by the client.";
+                };
+              };
+            }
+          );
+          default = { };
+          description = "OpenID Connect clients keyed by client ID, restricted to the admins group with two factors.";
         };
 
         nginxAuthRequest = lib.mkOption {
@@ -66,7 +97,13 @@
               jwtSecretFile = config.sops.secrets."services/authelia/reset-jwt-secret".path;
               storageEncryptionKeyFile = config.sops.secrets."services/authelia/storage-encryption-key".path;
               sessionSecretFile = config.sops.secrets."services/authelia/session-secret".path;
+            }
+            // lib.optionalAttrs hasOidcClients {
+              oidcHmacSecretFile = config.sops.secrets."services/authelia/oidc-hmac-secret".path;
+              oidcIssuerPrivateKeyFile = config.sops.secrets."services/authelia/oidc-issuer-private-key".path;
             };
+
+            settingsFiles = lib.optional hasOidcClients config.sops.templates."authelia-oidc-clients.yml".path;
 
             environmentVariables = {
               AUTHELIA_AUTHENTICATION_BACKEND_LDAP_PASSWORD_FILE =
@@ -118,6 +155,19 @@
                       }
                     ];
                   };
+
+              identity_providers.oidc = lib.mkIf hasOidcClients {
+                authorization_policies.admins = {
+                  default_policy = "deny";
+
+                  rules = [
+                    {
+                      subject = "group:admins";
+                      policy = "two_factor";
+                    }
+                  ];
+                };
+              };
 
               session = {
                 cookies = [
@@ -212,8 +262,8 @@
           let
             autheliaSecret = {
               sopsFile = ./hosts/${config.networking.hostName}/secrets/nixos.yaml;
-              owner = config.services.authelia.instances.main.user;
-              restartUnits = [ "authelia-${config.services.authelia.instances.main.name}.service" ];
+              owner = instance.user;
+              restartUnits = [ unit ];
             };
           in
           {
@@ -222,7 +272,37 @@
             "services/authelia/session-secret" = autheliaSecret;
             "services/authelia/smtp-password" = autheliaSecret;
             "services/authelia/storage-encryption-key" = autheliaSecret;
+          }
+          // lib.optionalAttrs hasOidcClients {
+            "services/authelia/oidc-hmac-secret" = autheliaSecret;
+            "services/authelia/oidc-issuer-private-key" = autheliaSecret;
           };
+
+        sops.templates."authelia-oidc-clients.yml" = lib.mkIf hasOidcClients {
+          owner = instance.user;
+          restartUnits = [ unit ];
+
+          content = builtins.toJSON {
+            identity_providers.oidc.clients = lib.mapAttrsToList (id: client: {
+              client_id = id;
+              client_name = client.name;
+              client_secret = config.sops.placeholder.${client.secretDigest};
+              public = false;
+              authorization_policy = "admins";
+              require_pkce = true;
+              pkce_challenge_method = "S256";
+              redirect_uris = client.redirectUris;
+              scopes = [
+                "openid"
+                "profile"
+                "email"
+              ];
+              response_types = [ "code" ];
+              grant_types = [ "authorization_code" ];
+              token_endpoint_auth_method = "client_secret_post";
+            }) config.authelia.oidcClients;
+          };
+        };
       };
     };
 }
