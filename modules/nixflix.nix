@@ -211,6 +211,43 @@
         "baseSettings.queryLimit" = queries;
         "baseSettings.grabLimit" = grabs;
       };
+
+      smtp = {
+        server = "smtp.tem.scaleway.com";
+        port = 465;
+        username = "608deeb4-b226-44f7-bb38-4354d8029c7e";
+      };
+
+      sender = name: "${name}@${config.msmtp.senderDomain}";
+
+      problemsOnly =
+        lib.genAttrs [
+          "onGrab"
+          "onDownload"
+          "onUpgrade"
+          "onImportComplete"
+          "onSeriesAdd"
+          "onSeriesDelete"
+          "onEpisodeFileDelete"
+          "onEpisodeFileDeleteForUpgrade"
+          "onApplicationUpdate"
+        ] (_: false)
+        // {
+          onHealthIssue = true;
+          onHealthRestored = true;
+          onManualInteractionRequired = true;
+          includeHealthWarnings = true;
+        };
+
+      sonarrEmail =
+        name:
+        {
+          enable = true;
+          useEncryption = 1;
+          password._secret = serviceSecret "${name}/smtp-password";
+          from = sender name;
+        }
+        // problemsOnly;
     in
     {
       imports = [
@@ -218,6 +255,7 @@
         self.modules.nixos.acme
         self.modules.nixos.authelia
         self.modules.nixos.lldap
+        self.modules.nixos.msmtp
         self.modules.nixos.nginx
         self.modules.nixos.postgresql
       ];
@@ -376,6 +414,22 @@
           settings.users.localLogin = false;
         };
 
+        notif.email = smtp // {
+          to = [ config.msmtp.adminAddress ];
+
+          sonarr = sonarrEmail "sonarr";
+          sonarr-anime = sonarrEmail "sonarr-anime";
+
+          seerr = {
+            enable = true;
+            useEncryption = 1;
+            password._secret = serviceSecret "seerr/smtp-password";
+            from = sender "seerr";
+            senderName = "Seerr";
+            userEmailRequired = true;
+          };
+        };
+
         usenetClients.sabnzbd = {
           enable = true;
 
@@ -390,6 +444,14 @@
               action_on_unwanted_extensions = 2;
               pause_on_pwrar = 2;
               pre_check = false;
+
+              email_server = "${smtp.server}:${toString smtp.port}";
+              email_account = smtp.username;
+              email_pwd._secret = serviceSecret "sabnzbd/smtp-password";
+              email_from = sender "sabnzbd";
+              email_to = config.msmtp.adminAddress;
+              email_endjob = "on error";
+              email_full = true;
             };
 
             servers = [
@@ -468,12 +530,15 @@
           "services/prowlarr/api-key"
           "services/sabnzbd/api-key"
           "services/sabnzbd/nzb-key"
+          "services/sabnzbd/smtp-password"
           "services/seerr/api-key"
+          "services/seerr/smtp-password"
         ]
         ++ lib.concatMap (name: [
           "services/${name}/api-key"
           "services/${name}/oidc-client-secret"
           "services/${name}/oidc-client-secret-digest"
+          "services/${name}/smtp-password"
         ]) (lib.attrNames oidcApps)
         ++ map (name: "services/prowlarr/indexers/${name}") [
           "althub"
