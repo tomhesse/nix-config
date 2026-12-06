@@ -367,6 +367,15 @@
           };
         };
 
+        seerr = {
+          enable = true;
+
+          apiKey._secret = serviceSecret "seerr/api-key";
+          subdomain = "requests";
+
+          settings.users.localLogin = false;
+        };
+
         usenetClients.sabnzbd = {
           enable = true;
 
@@ -459,6 +468,7 @@
           "services/prowlarr/api-key"
           "services/sabnzbd/api-key"
           "services/sabnzbd/nzb-key"
+          "services/seerr/api-key"
         ]
         ++ lib.concatMap (name: [
           "services/${name}/api-key"
