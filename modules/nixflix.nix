@@ -333,6 +333,7 @@
                 CreateUsersFromLdap = true;
                 EnableAllFolders = true;
                 EnableLdapProfileImageSync = true;
+                PasswordResetUrl = "${config.services.lldap.settings.http_url}/reset-password/step1";
               };
           };
         };
