@@ -3,7 +3,7 @@
   allowedUnfree = [ "unrar" ];
 
   flake-file.inputs.nixflix = {
-    url = "github:kiriwalawren/nixflix/v6.0.0";
+    url = "github:kiriwalawren/nixflix/25a7853cd401f71718778943cf2546324e873df0";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -24,6 +24,40 @@
       ];
 
       serviceSecret = name: config.sops.secrets."services/${name}".path;
+
+      video = "/srv/media/video";
+
+      oidcApps = {
+        sonarr = {
+          title = "Sonarr";
+          mediaDirs = [ "${video}/shows" ];
+        };
+        sonarr-anime = {
+          title = "Sonarr Anime";
+          mediaDirs = [ "${video}/anime/shows" ];
+        };
+      };
+
+      oidcApp = name: app: {
+        enable = true;
+        inherit (app) mediaDirs;
+
+        config = {
+          apiKey._secret = serviceSecret "${name}/api-key";
+
+          hostConfig = {
+            authenticationMethod = "oidc";
+            username = null;
+
+            oidc = {
+              authority = "https://auth.${domain}";
+              clientId = name;
+              clientSecret._secret = serviceSecret "${name}/oidc-client-secret";
+              userIdentifier = "contact@tomhesse.xyz";
+            };
+          };
+        };
+      };
 
       indexerKey = name: serviceSecret "prowlarr/indexers/${name}";
 
@@ -252,6 +286,9 @@
           };
         };
 
+        sonarr = oidcApp "sonarr" oidcApps.sonarr;
+        sonarr-anime = oidcApp "sonarr-anime" oidcApps.sonarr-anime;
+
         usenetClients.sabnzbd = {
           enable = true;
 
@@ -296,7 +333,15 @@
         };
       };
 
-      authelia.adminDomains = forwardAuthHosts;
+      authelia = {
+        adminDomains = forwardAuthHosts;
+
+        oidcClients = lib.mapAttrs (name: app: {
+          name = app.title;
+          redirectUris = [ "https://${hostOf config.nixflix.${name}.subdomain}/signin-oidc" ];
+          secretDigest = "services/${name}/oidc-client-secret-digest";
+        }) oidcApps;
+      };
 
       services.nginx.virtualHosts = {
         # nixflix's server-level `return 444` would preempt the nginx module's 404 location.
@@ -312,6 +357,11 @@
           "services/sabnzbd/api-key"
           "services/sabnzbd/nzb-key"
         ]
+        ++ lib.concatMap (name: [
+          "services/${name}/api-key"
+          "services/${name}/oidc-client-secret"
+          "services/${name}/oidc-client-secret-digest"
+        ]) (lib.attrNames oidcApps)
         ++ map (name: "services/prowlarr/indexers/${name}") [
           "althub"
           "drunkenslug"
