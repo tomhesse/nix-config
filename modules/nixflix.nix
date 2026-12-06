@@ -300,6 +300,13 @@
 
           apiKey._secret = serviceSecret "jellyfin/api-key";
 
+          libraries = lib.genAttrs [ "Shows" "Anime" ] (_: {
+            subtitleDownloadLanguages = [
+              "deu"
+              "eng"
+            ];
+          });
+
           users.nixflix = {
             password._secret = serviceSecret "jellyfin/admin-password";
             policy.isAdministrator = true;
@@ -308,6 +315,23 @@
           plugins = {
             "Intro Skipper".enable = true;
             "Playback Reporting".enable = true;
+
+            subbuzz = {
+              enable = true;
+
+              config = {
+                EnableSubdlCom = true;
+                SubdlApiKey._secret = serviceSecret "jellyfin/subdl-api-key";
+
+                EnableSubSource = true;
+                SubSourceApiKey._secret = serviceSecret "jellyfin/subsource-api-key";
+              };
+            };
+
+            "Subtitle Extract" = {
+              enable = true;
+              config.ExtractionDuringLibraryScan = true;
+            };
 
             "LDAP Authentication" = {
               enable = true;
@@ -430,6 +454,8 @@
           "services/jellyfin/admin-password"
           "services/jellyfin/api-key"
           "services/jellyfin/ldap-password"
+          "services/jellyfin/subdl-api-key"
+          "services/jellyfin/subsource-api-key"
           "services/prowlarr/api-key"
           "services/sabnzbd/api-key"
           "services/sabnzbd/nzb-key"
