@@ -305,38 +305,41 @@
             policy.isAdministrator = true;
           };
 
-          plugins."Intro Skipper".enable = true;
+          plugins = {
+            "Intro Skipper".enable = true;
+            "Playback Reporting".enable = true;
 
-          plugins."LDAP Authentication" = {
-            enable = true;
-            apiName = "LDAP-Auth";
+            "LDAP Authentication" = {
+              enable = true;
+              apiName = "LDAP-Auth";
 
-            config =
-              let
-                baseDn = config.services.lldap.settings.ldap_base_dn;
-                memberOf = group: "(memberOf=cn=${group},ou=groups,${baseDn})";
-              in
-              {
-                LdapServer = "localhost";
-                LdapPort = config.services.lldap.settings.ldap_port;
-                UseSsl = false;
-                UseStartTls = false;
+              config =
+                let
+                  baseDn = config.services.lldap.settings.ldap_base_dn;
+                  memberOf = group: "(memberOf=cn=${group},ou=groups,${baseDn})";
+                in
+                {
+                  LdapServer = "localhost";
+                  LdapPort = config.services.lldap.settings.ldap_port;
+                  UseSsl = false;
+                  UseStartTls = false;
 
-                LdapBindUser = "uid=jellyfin,ou=people,${baseDn}";
-                LdapBindPassword._secret = serviceSecret "jellyfin/ldap-password";
+                  LdapBindUser = "uid=jellyfin,ou=people,${baseDn}";
+                  LdapBindPassword._secret = serviceSecret "jellyfin/ldap-password";
 
-                LdapBaseDn = "ou=people,${baseDn}";
-                LdapSearchFilter = memberOf "users";
-                LdapAdminFilter = memberOf "admins";
-                LdapSearchAttributes = "uid, mail, displayName";
-                LdapUidAttribute = "uid";
-                LdapUsernameAttribute = "uid";
+                  LdapBaseDn = "ou=people,${baseDn}";
+                  LdapSearchFilter = memberOf "users";
+                  LdapAdminFilter = memberOf "admins";
+                  LdapSearchAttributes = "uid, mail, displayName";
+                  LdapUidAttribute = "uid";
+                  LdapUsernameAttribute = "uid";
 
-                CreateUsersFromLdap = true;
-                EnableAllFolders = true;
-                EnableLdapProfileImageSync = true;
-                PasswordResetUrl = "${config.services.lldap.settings.http_url}/reset-password/step1";
-              };
+                  CreateUsersFromLdap = true;
+                  EnableAllFolders = true;
+                  EnableLdapProfileImageSync = true;
+                  PasswordResetUrl = "${config.services.lldap.settings.http_url}/reset-password/step1";
+                };
+            };
           };
         };
 
