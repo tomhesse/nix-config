@@ -108,7 +108,7 @@
               downloads = dataset {
                 compression = "off";
                 mountpoint = "/srv/downloads";
-                quota = "60G";
+                quota = "100G";
                 recordsize = "1M";
               };
 
