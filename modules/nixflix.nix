@@ -217,6 +217,7 @@
         inputs.nixflix.nixosModules.default
         self.modules.nixos.acme
         self.modules.nixos.authelia
+        self.modules.nixos.lldap
         self.modules.nixos.nginx
         self.modules.nixos.postgresql
       ];
@@ -294,6 +295,48 @@
           cleanupUnmanagedProfiles.enable = true;
         };
 
+        jellyfin = {
+          enable = true;
+
+          apiKey._secret = serviceSecret "jellyfin/api-key";
+
+          users.nixflix = {
+            password._secret = serviceSecret "jellyfin/admin-password";
+            policy.isAdministrator = true;
+          };
+
+          plugins."LDAP Authentication" = {
+            enable = true;
+            apiName = "LDAP-Auth";
+
+            config =
+              let
+                baseDn = config.services.lldap.settings.ldap_base_dn;
+                memberOf = group: "(memberOf=cn=${group},ou=groups,${baseDn})";
+              in
+              {
+                LdapServer = "localhost";
+                LdapPort = config.services.lldap.settings.ldap_port;
+                UseSsl = false;
+                UseStartTls = false;
+
+                LdapBindUser = "uid=jellyfin,ou=people,${baseDn}";
+                LdapBindPassword._secret = serviceSecret "jellyfin/ldap-password";
+
+                LdapBaseDn = "ou=people,${baseDn}";
+                LdapSearchFilter = memberOf "users";
+                LdapAdminFilter = memberOf "admins";
+                LdapSearchAttributes = "uid, mail, displayName";
+                LdapUidAttribute = "uid";
+                LdapUsernameAttribute = "uid";
+
+                CreateUsersFromLdap = true;
+                EnableAllFolders = true;
+                EnableLdapProfileImageSync = true;
+              };
+          };
+        };
+
         usenetClients.sabnzbd = {
           enable = true;
 
@@ -338,6 +381,12 @@
         };
       };
 
+      lldap.serviceAccounts.jellyfin = {
+        email = "jellyfin@${domain}";
+        groups = [ "lldap_strict_readonly" ];
+        password_file = serviceSecret "jellyfin/ldap-password";
+      };
+
       authelia = {
         adminDomains = forwardAuthHosts;
 
@@ -372,6 +421,9 @@
 
       sops.secrets = lib.genAttrs (
         [
+          "services/jellyfin/admin-password"
+          "services/jellyfin/api-key"
+          "services/jellyfin/ldap-password"
           "services/prowlarr/api-key"
           "services/sabnzbd/api-key"
           "services/sabnzbd/nzb-key"
