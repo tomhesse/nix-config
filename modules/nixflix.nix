@@ -339,12 +339,43 @@
             enableSegmentDeletion = true;
           };
 
-          libraries = lib.genAttrs [ "Shows" "Anime" ] (_: {
-            subtitleDownloadLanguages = [
-              "deu"
-              "eng"
-            ];
-          });
+          libraries =
+            let
+              fetchers = type: metadata: images: {
+                inherit type;
+                metadataFetchers = metadata;
+                metadataFetcherOrder = metadata;
+                imageFetchers = images;
+                imageFetcherOrder = images;
+              };
+
+              episodeImages = [
+                "TheTVDB"
+                "Embedded Image Extractor"
+                "Screen Grabber"
+              ];
+
+              library = typeOptions: {
+                typeOptions = lib.mkForce typeOptions;
+                subtitleDownloadLanguages = [
+                  "deu"
+                  "eng"
+                ];
+              };
+            in
+            {
+              Shows = library [
+                (fetchers "Series" [ "TheTVDB" "TheMovieDb" "The Open Movie Database" ] [ "TheTVDB" "TheMovieDb" ])
+                (fetchers "Season" [ "TheTVDB" "TheMovieDb" ] [ "TheTVDB" "TheMovieDb" ])
+                (fetchers "Episode" [ "TheTVDB" "The Open Movie Database" ] episodeImages)
+              ];
+
+              Anime = library [
+                (fetchers "Series" [ "AniDB" "TheTVDB" "TheMovieDb" ] [ "AniDB" "TheTVDB" "TheMovieDb" ])
+                (fetchers "Season" [ "AniDB" "TheTVDB" ] [ "AniDB" "TheTVDB" ])
+                (fetchers "Episode" [ "TheTVDB" "AniDB" ] episodeImages)
+              ];
+            };
 
           users.nixflix = {
             password._secret = serviceSecret "jellyfin/admin-password";
@@ -357,6 +388,7 @@
             "Intro Skipper".enable = true;
             "Playback Reporting".enable = true;
             "TMDb Box Sets".enable = true;
+            TheTVDB.enable = true;
             Trakt.enable = true;
 
             subbuzz = {
