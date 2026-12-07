@@ -328,6 +328,17 @@
 
           apiKey._secret = serviceSecret "jellyfin/api-key";
 
+          system = {
+            serverName = "Shrimpflix";
+            metadataCountryCode = "DE";
+            trickplayOptions.enableKeyFrameOnlyExtraction = true;
+          };
+
+          encoding = {
+            enableThrottling = true;
+            enableSegmentDeletion = true;
+          };
+
           libraries = lib.genAttrs [ "Shows" "Anime" ] (_: {
             subtitleDownloadLanguages = [
               "deu"
