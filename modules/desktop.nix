@@ -11,6 +11,7 @@
       self.modules.nixos.nautilus
       self.modules.nixos.networkmanager
       self.modules.nixos.niri
+      self.modules.nixos.noctalia
       self.modules.nixos.noctalia-greeter
       self.modules.nixos.pipewire
       self.modules.nixos.plymouth
@@ -48,6 +49,7 @@
       self.modules.homeManager.nh
       self.modules.homeManager.niri
       self.modules.homeManager.nix-ide
+      self.modules.homeManager.noctalia
       self.modules.homeManager.obsidian
       self.modules.homeManager.opentofu
       self.modules.homeManager.pipewire
@@ -60,6 +62,7 @@
       self.modules.homeManager.swaylock
       self.modules.homeManager.thunderbird
       self.modules.homeManager.trash
+      self.modules.homeManager.umbriel
       self.modules.homeManager.utilities
       self.modules.homeManager.vesktop
       self.modules.homeManager.vscodium
