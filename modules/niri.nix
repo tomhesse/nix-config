@@ -144,6 +144,8 @@ in
       );
     in
     {
+      wayland.systemd.target = ''wayland-session@niri\x2dsession.target'';
+
       programs.niri.settings = {
         prefer-no-csd = true;
         hotkey-overlay.skip-at-startup = true;
