@@ -352,6 +352,8 @@
           };
 
           plugins = {
+            # nixflix configures AniDB for the anime libraries but leaves it disabled since #339.
+            AniDB.enable = true;
             "Intro Skipper".enable = true;
             "Playback Reporting".enable = true;
 
