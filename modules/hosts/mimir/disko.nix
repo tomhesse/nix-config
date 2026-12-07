@@ -123,6 +123,12 @@
                 mountpoint = "/srv/backups";
               };
 
+              "backups/homeassistant" = dataset {
+                mountpoint = "/srv/backups/homeassistant";
+                recordsize = "1M";
+                refquota = "10G";
+              };
+
               "backups/timemachine" = container {
                 mountpoint = "/srv/backups/timemachine";
                 recordsize = "1M";

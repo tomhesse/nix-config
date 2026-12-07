@@ -21,8 +21,17 @@
       musicDataset = "tank/data/music";
       musicDir = config.disko.devices.zpool.tank.datasets."data/music".options.mountpoint;
 
+      homeassistantDataset = "tank/backups/homeassistant";
+      homeassistantDir =
+        config.disko.devices.zpool.tank.datasets."backups/homeassistant".options.mountpoint;
+
       sanity = {
         services = {
+          minSize = 0;
+          maxAgeDays = 2;
+        };
+
+        homeassistant = {
           minSize = 0;
           maxAgeDays = 2;
         };
@@ -104,6 +113,26 @@
             };
           };
 
+        offsite-homeassistant =
+          offsite "homeassistant"
+          // snapshotCommands homeassistantDataset
+          // {
+            paths = [ "${homeassistantDir}/.zfs/snapshot/restic" ];
+
+            pruneOpts = [
+              "--keep-daily 7"
+              "--keep-weekly 4"
+              "--keep-monthly 12"
+              "--keep-yearly 2"
+            ];
+
+            timerConfig = {
+              OnCalendar = "06:30";
+              Persistent = true;
+              RandomizedDelaySec = "1h";
+            };
+          };
+
         offsite-music =
           offsite "music"
           // snapshotCommands musicDataset
@@ -138,6 +167,8 @@
         };
 
         services = {
+          restic-backups-offsite-homeassistant = resticService;
+
           restic-backups-offsite-music = resticService;
 
           restic-backups-offsite-services = resticService;
