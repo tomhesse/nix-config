@@ -19,6 +19,7 @@
       self.modules.nixos.swayosd
       self.modules.nixos.thunderbird
       self.modules.nixos.trash
+      self.modules.nixos.umbriel
       self.modules.nixos.xdg-desktop-portal
       self.modules.nixos.yubikey
       self.modules.nixos.zen-kernel
