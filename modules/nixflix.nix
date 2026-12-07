@@ -356,6 +356,8 @@
             AniDB.enable = true;
             "Intro Skipper".enable = true;
             "Playback Reporting".enable = true;
+            "TMDb Box Sets".enable = true;
+            Trakt.enable = true;
 
             subbuzz = {
               enable = true;
