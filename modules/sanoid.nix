@@ -49,6 +49,15 @@
           autoprune = true;
         };
 
+        music = {
+          hourly = 0;
+          daily = 30;
+          weekly = 8;
+          monthly = 0;
+          autosnap = true;
+          autoprune = true;
+        };
+
         replica = {
           hourly = 48;
           daily = 30;
@@ -76,6 +85,14 @@
         timemachine = {
           hourly = 0;
           daily = 14;
+          monthly = 0;
+          autosnap = true;
+          autoprune = true;
+        };
+
+        unifi = {
+          hourly = 0;
+          daily = 30;
           monthly = 0;
           autosnap = true;
           autoprune = true;
