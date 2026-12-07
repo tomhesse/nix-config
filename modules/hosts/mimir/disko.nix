@@ -139,6 +139,11 @@
                 refquota = "1100G";
               };
 
+              "backups/unifi" = dataset {
+                mountpoint = "/srv/backups/unifi";
+                refquota = "10G";
+              };
+
               data = dataset {
                 mountpoint = "/srv/data";
                 recordsize = "1M";

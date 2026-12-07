@@ -25,6 +25,9 @@
       homeassistantDir =
         config.disko.devices.zpool.tank.datasets."backups/homeassistant".options.mountpoint;
 
+      unifiDataset = "tank/backups/unifi";
+      unifiDir = config.disko.devices.zpool.tank.datasets."backups/unifi".options.mountpoint;
+
       sanity = {
         services = {
           minSize = 0;
@@ -39,6 +42,11 @@
         music = {
           minSize = 0;
           maxAgeDays = 9;
+        };
+
+        unifi = {
+          minSize = 0;
+          maxAgeDays = 2;
         };
       };
 
@@ -133,6 +141,26 @@
             };
           };
 
+        offsite-unifi =
+          offsite "unifi"
+          // snapshotCommands unifiDataset
+          // {
+            paths = [ "${unifiDir}/.zfs/snapshot/restic" ];
+
+            pruneOpts = [
+              "--keep-daily 7"
+              "--keep-weekly 4"
+              "--keep-monthly 12"
+              "--keep-yearly 2"
+            ];
+
+            timerConfig = {
+              OnCalendar = "07:00";
+              Persistent = true;
+              RandomizedDelaySec = "1h";
+            };
+          };
+
         offsite-music =
           offsite "music"
           // snapshotCommands musicDataset
@@ -172,6 +200,8 @@
           restic-backups-offsite-music = resticService;
 
           restic-backups-offsite-services = resticService;
+
+          restic-backups-offsite-unifi = resticService;
 
           restic-check = {
             description = "Verify a rotating subset of the offsite repository data";
