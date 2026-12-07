@@ -20,8 +20,9 @@
       };
 
       # umbriel-session.target starts after graphical-session.target, so the
-      # upstream Before=graphical-session.target forms an ordering cycle
-      systemd.user.services.noctalia.before = lib.mkForce [ ];
+      # upstream After= on it forms a cycle with Before=graphical-session.target;
+      # order after the compositor service like the shipped noctalia.service
+      systemd.user.services.noctalia.after = lib.mkForce [ "umbriel.service" ];
     };
 
   flake.modules.homeManager.noctalia =
