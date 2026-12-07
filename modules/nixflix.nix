@@ -388,7 +388,15 @@
             "Intro Skipper".enable = true;
             "Playback Reporting".enable = true;
             "TMDb Box Sets".enable = true;
-            TheTVDB.enable = true;
+            TheTVDB = {
+              enable = true;
+
+              config = {
+                UpdateSeriesScheduledTask = true;
+                UpdateSeasonScheduledTask = true;
+                UpdateEpisodeScheduledTask = true;
+              };
+            };
             Trakt.enable = true;
 
             subbuzz = {
