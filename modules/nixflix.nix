@@ -337,6 +337,7 @@
           encoding = {
             enableThrottling = true;
             enableSegmentDeletion = true;
+            downMixStereoAlgorithm = "Dave750";
           };
 
           libraries =
