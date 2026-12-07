@@ -37,6 +37,7 @@
         enable = true;
         settings = {
           shell.launch_apps_as_systemd_services = true;
+          theme.builtin = "Catppuccin";
           wallpaper.default.path = "${config.wallpaper}";
         };
       };
