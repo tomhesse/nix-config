@@ -1,0 +1,21 @@
+{ self, ... }:
+{
+  configurations.nixos.mimir.module = {
+    imports = [ self.modules.nixos.sanoid ];
+
+    services.sanoid.datasets = {
+      "rpool/root".useTemplate = [ "system" ];
+
+      "tank/backups/homeassistant".useTemplate = [ "homeassistant" ];
+
+      "tank/backups/timemachine" = {
+        useTemplate = [ "timemachine" ];
+        recursive = true;
+      };
+
+      "tank/backups/unifi".useTemplate = [ "unifi" ];
+
+      "tank/data/music".useTemplate = [ "music" ];
+    };
+  };
+}
