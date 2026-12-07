@@ -400,7 +400,20 @@
 
           environmentFile = config.sops.templates."navidrome-env".path;
 
-          settings.MusicFolder = "${config.nixflix.mediaDir}/music";
+          settings = {
+            MusicFolder = "${config.nixflix.mediaDir}/music";
+            Agents = "lastfm,deezer,listenbrainz";
+
+            AlbumPlayCountMode = "normalized";
+            EnableDownloads = false;
+            EnableSharing = false;
+            EnableStarRating = false;
+
+            Scanner = {
+              PurgeMissing = "full";
+              Schedule = "0 4 * * *";
+            };
+          };
 
           users.thesse = {
             userName = "thesse";
