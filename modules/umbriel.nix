@@ -12,7 +12,22 @@
   };
 
   flake.modules.homeManager.umbriel =
-    { osConfig, ... }:
+    { lib, osConfig, ... }:
+    let
+      outputs = lib.mapAttrs' (_: m: {
+        name = m.identifier;
+        value = {
+          mode = "${m.resolution}@${toString m.refreshRate}";
+          position = [
+            m.position.x
+            m.position.y
+          ];
+          scale = 1.0 * m.scale;
+          transform = m.rotation;
+          focus_at_startup = m.primary;
+        };
+      }) osConfig.monitors;
+    in
     {
       imports = [ inputs.umbriel.homeModules.default ];
 
@@ -22,6 +37,7 @@
         settings = {
           include.files = [ "${osConfig.programs.umbriel.package}/share/umbriel/config.toml" ];
           input.keyboard.layout = "eu";
+          output = outputs;
         };
       };
     };
