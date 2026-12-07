@@ -9,11 +9,11 @@ let
     ;
 
   niriOutputs = mapAttrs' (
-    name: m:
+    _: m:
     let
       res = splitString "x" m.resolution;
     in
-    nameValuePair (if m.description != "" then m.description else name) {
+    nameValuePair m.identifier {
       mode = {
         width = toInt (elemAt res 0);
         height = toInt (elemAt res 1);

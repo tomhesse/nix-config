@@ -8,14 +8,14 @@
       ...
     }:
     let
-      inherit (lib) getExe mapAttrsToList;
+      inherit (lib) attrValues getExe;
 
       niri = getExe pkgs.niri;
 
       desk = removeAttrs config.monitors [ "eDP-1" ];
 
-      kanshiOutput = name: m: {
-        criteria = if m.description != "" then m.description else name;
+      kanshiOutput = m: {
+        criteria = m.identifier;
         status = "enable";
         mode = "${m.resolution}@${toString m.refreshRate}Hz";
         position = "${toString m.position.x},${toString m.position.y}";
@@ -39,7 +39,7 @@
             {
               profile = {
                 name = "undocked";
-                outputs = [ (kanshiOutput "eDP-1" config.monitors.eDP-1) ];
+                outputs = [ (kanshiOutput config.monitors.eDP-1) ];
               };
             }
             {
@@ -51,8 +51,8 @@
                     status = "disable";
                   }
                 ]
-                ++ mapAttrsToList kanshiOutput desk;
-                exec = [ "${niri} msg action focus-monitor '${config.monitors.DP-1.description}'" ];
+                ++ map kanshiOutput (attrValues desk);
+                exec = [ "${niri} msg action focus-monitor '${config.monitors.DP-1.identifier}'" ];
               };
             }
           ];
