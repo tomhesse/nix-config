@@ -119,6 +119,20 @@
             rootFsOptions = poolOptions "off";
 
             datasets = {
+              backups = container {
+                mountpoint = "/srv/backups";
+              };
+
+              "backups/timemachine" = container {
+                mountpoint = "/srv/backups/timemachine";
+                recordsize = "1M";
+              };
+
+              "backups/timemachine/macmini" = dataset {
+                mountpoint = "/srv/backups/timemachine/macmini";
+                refquota = "1100G";
+              };
+
               data = dataset {
                 mountpoint = "/srv/data";
                 recordsize = "1M";
