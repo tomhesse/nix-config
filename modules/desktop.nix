@@ -11,9 +11,9 @@
       self.modules.nixos.nautilus
       self.modules.nixos.networkmanager
       self.modules.nixos.niri
+      self.modules.nixos.noctalia-greeter
       self.modules.nixos.pipewire
       self.modules.nixos.plymouth
-      self.modules.nixos.sddm
       self.modules.nixos.steam
       self.modules.nixos.swaylock
       self.modules.nixos.swayosd
