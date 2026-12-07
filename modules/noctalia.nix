@@ -40,6 +40,8 @@
         };
       };
 
+      systemd.user.tmpfiles.rules = [ "r %S/noctalia/settings.toml" ];
+
       home.persistence."/persistent".directories = [
         "${config.xdg.relativeStateHome}/noctalia"
       ];
