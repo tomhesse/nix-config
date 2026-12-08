@@ -46,6 +46,12 @@
         };
       };
 
+      xdg.mimeApps = {
+        enable = true;
+        defaultApplications."x-scheme-handler/discord" = "vesktop.desktop";
+      };
+      xdg.configFile."mimeapps.list".force = true;
+
       home.file."${config.xdg.relativeConfigHome}/vesktop/state.json".source =
         jsonFormat.generate "vesktop-state"
           { firstLaunch = true; };
