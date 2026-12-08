@@ -416,6 +416,10 @@
               enable = true;
 
               config = {
+                EnableOpenSubtitles = true;
+                OpenSubUserName._secret = serviceSecret "jellyfin/opensubtitles-username";
+                OpenSubPassword._secret = serviceSecret "jellyfin/opensubtitles-password";
+
                 EnableSubdlCom = true;
                 SubdlApiKey._secret = serviceSecret "jellyfin/subdl-api-key";
 
@@ -595,6 +599,8 @@
           "services/jellyfin/admin-password"
           "services/jellyfin/api-key"
           "services/jellyfin/ldap-password"
+          "services/jellyfin/opensubtitles-password"
+          "services/jellyfin/opensubtitles-username"
           "services/jellyfin/subdl-api-key"
           "services/jellyfin/subsource-api-key"
           "services/navidrome/admin-password"
