@@ -21,7 +21,7 @@
       services.gpg-agent = {
         enable = true;
         enableSshSupport = true;
-        pinentry.package = pkgs.pinentry-rofi;
+        pinentry.package = pkgs.pinentry-qt;
       };
 
       home.persistence."/persistent".directories = [

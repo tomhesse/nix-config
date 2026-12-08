@@ -49,6 +49,7 @@
       self.modules.homeManager.obsidian
       self.modules.homeManager.opentofu
       self.modules.homeManager.pipewire
+      self.modules.homeManager.qt
       self.modules.homeManager.steam
       self.modules.homeManager.thunderbird
       self.modules.homeManager.trash
