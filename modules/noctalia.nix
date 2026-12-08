@@ -38,6 +38,7 @@
         settings = {
           shell = {
             launch_apps_as_systemd_services = true;
+            launcher.layout = "simple";
             screenshot.directory = "${config.xdg.userDirs.pictures}/screenshots";
           };
           bar.default = {
