@@ -212,6 +212,7 @@
             "Alt+Print" = "spawn ${noctalia} msg screenshot-window";
 
             "Mod+Alt+L" = "spawn ${noctalia} msg session lock";
+            "Mod+Shift+E" = "spawn ${noctalia} msg panel-toggle session";
 
             "XF86AudioMute" = locked "volume-mute";
             "XF86AudioRaiseVolume" = locked "volume-up";
