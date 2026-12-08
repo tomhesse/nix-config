@@ -48,6 +48,7 @@
           [
             (nameValuePair "Mod+${key}" "workspace-switch --index ${toString i}")
             (nameValuePair "Mod+Shift+${key}" "window-move-to-workspace --index ${toString i}")
+            (nameValuePair "Mod+Ctrl+${key}" "workspace-swap --index ${toString i}")
           ]
         ) (range 1 10)
       );
