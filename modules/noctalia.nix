@@ -40,10 +40,26 @@
             launch_apps_as_systemd_services = true;
             screenshot.directory = "${config.xdg.userDirs.pictures}/screenshots";
           };
-          bar.default.start = [
-            "workspaces"
-            "active_window"
-          ];
+          bar.default = {
+            start = [
+              "workspaces"
+              "active_window"
+            ];
+            end = [
+              "cpu"
+              "ram"
+              "volume"
+              "brightness"
+              "battery"
+              "network"
+              "bluetooth"
+              "notifications"
+              "control-center"
+              "tray"
+              "session"
+            ];
+          };
+          widget.network.show_label = false;
           control_center.calendar.show_week_numbers = true;
           lockscreen.transition = [
             "pixel"
