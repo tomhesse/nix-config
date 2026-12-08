@@ -21,14 +21,17 @@
     let
       inherit (lib)
         concatMap
+        filterAttrs
         getExe
         listToAttrs
+        mkIf
         mod
         nameValuePair
         range
         ;
 
       kitty = getExe pkgs.kitty;
+      umbriel = getExe osConfig.programs.umbriel.package;
       noctalia = getExe osConfig.programs.noctalia.package;
 
       locked = action: {
@@ -62,6 +65,9 @@
           focus_at_startup = m.primary;
         };
       }) osConfig.monitors;
+
+      internal = lib.attrNames (filterAttrs (_: m: m.internal) osConfig.monitors);
+      panel = lib.head internal;
     in
     {
       imports = [ inputs.umbriel.homeModules.default ];
@@ -72,6 +78,10 @@
         settings = {
           input.keyboard.layout = "eu";
           output = outputs;
+          events = mkIf (internal != [ ]) {
+            lid_close = "${umbriel} msg output-disable ${panel}";
+            lid_open = "${umbriel} msg output-enable ${panel}";
+          };
 
           window_rule = [
             {
