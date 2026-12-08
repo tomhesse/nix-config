@@ -13,6 +13,7 @@
       users.users.thesse = {
         isNormalUser = true;
         uid = 1000;
+        description = "Tom Hesse";
         shell = pkgs.fish;
         hashedPasswordFile = config.sops.secrets."users/thesse/password".path;
         extraGroups = [
@@ -21,6 +22,11 @@
         ++ lib.optional config.networking.networkmanager.enable "networkmanager";
         openssh.authorizedKeys.keyFiles = [ ./ssh.pub ];
       };
+
+      systemd.tmpfiles.rules = lib.mkIf config.services.accounts-daemon.enable [
+        "d /var/lib/AccountsService/users 0700 root root -"
+        "f+ /var/lib/AccountsService/users/thesse 0600 root root - [User]\\nIcon=${./avatar.jpg}\\n"
+      ];
 
     };
 }
