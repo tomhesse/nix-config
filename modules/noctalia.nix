@@ -41,6 +41,12 @@
             screenshot.directory = "${config.xdg.userDirs.pictures}/screenshots";
           };
           bar.default.start = [ "workspaces" ];
+          lockscreen.transition = [
+            "pixel"
+            "honeycomb"
+            "stripes"
+            "crt"
+          ];
           theme.builtin = "Catppuccin";
           wallpaper.default.path = "${config.wallpaper}";
 
