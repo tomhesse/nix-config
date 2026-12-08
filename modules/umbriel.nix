@@ -12,8 +12,43 @@
   };
 
   flake.modules.homeManager.umbriel =
-    { lib, osConfig, ... }:
+    {
+      lib,
+      osConfig,
+      pkgs,
+      ...
+    }:
     let
+      inherit (lib)
+        concatMap
+        getExe
+        listToAttrs
+        mod
+        nameValuePair
+        range
+        ;
+
+      kitty = getExe pkgs.kitty;
+      noctalia = getExe osConfig.programs.noctalia.package;
+
+      locked = action: {
+        action = "spawn ${noctalia} msg ${action}";
+        allow_when_locked = true;
+      };
+
+      workspaceBinds = listToAttrs (
+        concatMap (
+          i:
+          let
+            key = toString (mod i 10);
+          in
+          [
+            (nameValuePair "Mod+${key}" "workspace-switch --index ${toString i}")
+            (nameValuePair "Mod+Shift+${key}" "column-move-to-workspace --index ${toString i}")
+          ]
+        ) (range 1 10)
+      );
+
       outputs = lib.mapAttrs' (_: m: {
         name = m.identifier;
         value = {
@@ -35,10 +70,43 @@
         enable = true;
         package = null;
         settings = {
-          include.files = [ "${osConfig.programs.umbriel.package}/share/umbriel/config.toml" ];
           input.keyboard.layout = "eu";
           output = outputs;
           keybinds = {
+            "Mod+Shift+Slash" = "cheatsheet-toggle";
+
+            "Mod+Return" = {
+              action = "spawn ${kitty}";
+              repeat = false;
+            };
+            "Mod" = "spawn ${noctalia} msg panel-toggle launcher";
+            "Mod+V" = "spawn ${noctalia} msg panel-toggle clipboard";
+            "Mod+N" = "spawn ${noctalia} msg panel-toggle control-center notifications";
+
+            "Mod+Q" = {
+              action = "window-close";
+              repeat = false;
+            };
+            "Mod+F" = {
+              action = "window-toggle-fullscreen";
+              repeat = false;
+            };
+            "Mod+Shift+F" = {
+              action = "window-toggle-maximize";
+              repeat = false;
+            };
+            "Mod+C" = "column-center";
+            "Mod+R" = "window-cycle-primary-extent";
+            "Mod+Shift+R" = "window-cycle-secondary-extent";
+            "Mod+Minus" = "window-modify-primary-extent -0.1";
+            "Mod+Equal" = "window-modify-primary-extent +0.1";
+            "Mod+Shift+Minus" = "window-modify-secondary-extent -0.1";
+            "Mod+Shift+Equal" = "window-modify-secondary-extent +0.1";
+            "Mod+Comma" = "window-consume-from-right";
+            "Mod+Period" = "window-consume-or-expel-right";
+
+            "Mod+H" = "window-focus-left";
+            "Mod+L" = "window-focus-right";
             "Mod+J" = "window-focus-or-workspace-down";
             "Mod+K" = "window-focus-or-workspace-up";
             "Mod+Home" = "column-focus-first";
@@ -60,13 +128,45 @@
             "Mod+Ctrl+Shift+K" = "column-move-to-output-up";
             "Mod+Ctrl+Shift+L" = "column-move-to-output-right";
 
+            "Mod+O" = {
+              action = "overview-toggle";
+              repeat = false;
+            };
             "Mod+U" = "workspace-next";
             "Mod+I" = "workspace-previous";
             "Mod+Shift+U" = "column-move-to-workspace-next";
             "Mod+Shift+I" = "column-move-to-workspace-previous";
             "Mod+Ctrl+U" = "workspace-move-down";
             "Mod+Ctrl+I" = "workspace-move-up";
-          };
+
+            "Mod+Shift+Space" = {
+              action = "window-move-to-scratchpad";
+              repeat = false;
+            };
+            "Mod+Space" = "scratchpad-toggle";
+            "Mod+Ctrl+Space" = {
+              action = "window-restore-from-scratchpad";
+              repeat = false;
+            };
+            "Mod+Tab" = "scratchpad-focus-next";
+
+            "Print" = "spawn ${noctalia} msg screenshot-region";
+            "Ctrl+Print" = "spawn ${noctalia} msg screenshot-fullscreen";
+            "Alt+Print" = "spawn ${noctalia} msg screenshot-window";
+
+            "Mod+Alt+L" = "spawn ${noctalia} msg session lock";
+
+            "XF86AudioMute" = locked "volume-mute";
+            "XF86AudioRaiseVolume" = locked "volume-up";
+            "XF86AudioLowerVolume" = locked "volume-down";
+            "XF86MonBrightnessUp" = locked "brightness-up";
+            "XF86MonBrightnessDown" = locked "brightness-down";
+            "XF86AudioPlay" = locked "media toggle";
+            "XF86AudioStop" = locked "media stop";
+            "XF86AudioPrev" = locked "media previous";
+            "XF86AudioNext" = locked "media next";
+          }
+          // workspaceBinds;
         };
       };
     };
