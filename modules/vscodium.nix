@@ -22,8 +22,8 @@
         enable = true;
         mutableExtensionsDir = false;
 
-        # Electron picks a password store from XDG_CURRENT_DESKTOP, and niri is not
-        # a name it knows, so it falls back to plaintext storage and VSCodium warns
+        # Electron picks a password store from XDG_CURRENT_DESKTOP, and umbriel is
+        # not a name it knows, so it falls back to plaintext storage and VSCodium warns
         # that no OS keyring was found. gnome-keyring does own org.freedesktop.secrets
         # here, so name it explicitly instead.
         argvSettings = {
@@ -57,12 +57,5 @@
           };
         };
       };
-
-      programs.niri.settings.window-rules = [
-        {
-          matches = [ { app-id = "^codium$"; } ];
-          open-maximized = true;
-        }
-      ];
     };
 }

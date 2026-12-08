@@ -38,9 +38,8 @@
                   type = types.numbers.positive;
                   default = 60;
                   description = ''
-                    Refresh rate in Hz. niri requires this to match a mode reported by
-                    `niri msg outputs` exactly, to three decimals, so a fractional value
-                    may be needed (e.g. 143.998).
+                    Refresh rate in Hz, matching a mode the output reports. A fractional
+                    value may be needed (e.g. 143.998).
                   '';
                 };
                 position = {

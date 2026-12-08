@@ -9,16 +9,12 @@
       self.modules.nixos.limine
       self.modules.nixos.luciole
       self.modules.nixos.monitors
-      self.modules.nixos.nautilus
       self.modules.nixos.networkmanager
-      self.modules.nixos.niri
       self.modules.nixos.noctalia
       self.modules.nixos.noctalia-greeter
       self.modules.nixos.pipewire
       self.modules.nixos.plymouth
       self.modules.nixos.steam
-      self.modules.nixos.swaylock
-      self.modules.nixos.swayosd
       self.modules.nixos.thunderbird
       self.modules.nixos.trash
       self.modules.nixos.umbriel
@@ -33,7 +29,6 @@
     imports = [
       self.modules.homeManager.cli
       self.modules.homeManager.claude
-      self.modules.homeManager.cliphist
       self.modules.homeManager.editorconfig
       self.modules.homeManager.feishin
       self.modules.homeManager.firefox
@@ -49,19 +44,12 @@
       self.modules.homeManager.luciole
       self.modules.homeManager.mpv
       self.modules.homeManager.nh
-      self.modules.homeManager.niri
       self.modules.homeManager.nix-ide
       self.modules.homeManager.noctalia
       self.modules.homeManager.obsidian
       self.modules.homeManager.opentofu
       self.modules.homeManager.pipewire
-      self.modules.homeManager.playerctld
-      self.modules.homeManager.rofi
       self.modules.homeManager.steam
-      self.modules.homeManager.swayidle
-      self.modules.homeManager.swaync
-      self.modules.homeManager.swayosd
-      self.modules.homeManager.swaylock
       self.modules.homeManager.thunderbird
       self.modules.homeManager.trash
       self.modules.homeManager.umbriel
@@ -69,9 +57,6 @@
       self.modules.homeManager.vesktop
       self.modules.homeManager.vscodium
       self.modules.homeManager.wallpaper
-      self.modules.homeManager.waybar
-      self.modules.homeManager.wleave
-      self.modules.homeManager.wlsunset
       self.modules.homeManager.xdg-autostart
       self.modules.homeManager.xdg-user-dirs
       self.modules.homeManager.zathura
