@@ -44,6 +44,7 @@
             "workspaces"
             "active_window"
           ];
+          control_center.calendar.show_week_numbers = true;
           lockscreen.transition = [
             "pixel"
             "honeycomb"
