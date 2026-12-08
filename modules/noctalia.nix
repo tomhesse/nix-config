@@ -40,6 +40,17 @@
           theme.builtin = "Catppuccin";
           wallpaper.default.path = "${config.wallpaper}";
 
+          location = {
+            latitude = 53.08;
+            longitude = 8.80;
+          };
+
+          nightlight = {
+            enabled = true;
+            temperature_day = 6500;
+            temperature_night = 4000;
+          };
+
           idle.behavior = {
             lock = {
               timeout = 300;
