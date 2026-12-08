@@ -9,14 +9,14 @@
         position.y = 0;
       };
       DP-2 = {
-        description = "PNP(AOC) 2490W1 APGL89A001738";
+        description = "AOC 2490W1 APGL89A001738";
         resolution = "1920x1080";
         refreshRate = 60;
         position.x = 2560;
         position.y = 180;
       };
       HDMI-A-1 = {
-        description = "PNP(AOC) 2490W1 APGL89A001447";
+        description = "AOC 2490W1 APGL89A001447";
         resolution = "1920x1080";
         refreshRate = 60;
         position.x = -1080;
