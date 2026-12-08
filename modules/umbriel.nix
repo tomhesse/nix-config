@@ -70,12 +70,21 @@
       panel = lib.head internal;
     in
     {
-      imports = [ inputs.umbriel.homeModules.default ];
+      imports = [
+        inputs.umbriel.homeModules.default
+        self.modules.homeManager.noctalia
+      ];
+
+      programs.noctalia.settings.theme.templates = {
+        enable_builtin_templates = true;
+        builtin_ids = [ "umbriel" ];
+      };
 
       programs.umbriel = {
         enable = true;
         package = null;
         settings = {
+          include.optional.files = [ "noctalia.toml" ];
           input.keyboard.layout = "eu";
           output = outputs;
           events = mkIf (internal != [ ]) {
