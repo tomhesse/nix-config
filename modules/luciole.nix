@@ -23,6 +23,11 @@
 
       programs.luciole.enable = true;
 
+      xdg.mimeApps = {
+        enable = true;
+        defaultApplications."inode/directory" = "dev.noctalia.luciole.desktop";
+      };
+
       programs.noctalia.settings.theme.templates = {
         enable_builtin_templates = true;
         builtin_ids = [ "luciole" ];
