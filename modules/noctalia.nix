@@ -39,6 +39,21 @@
           shell.launch_apps_as_systemd_services = true;
           theme.builtin = "Catppuccin";
           wallpaper.default.path = "${config.wallpaper}";
+
+          idle.behavior = {
+            lock = {
+              timeout = 300;
+              action = "lock";
+            };
+            screen-off = {
+              timeout = 330;
+              action = "screen_off";
+            };
+            suspend = {
+              timeout = 1800;
+              action = "lock_and_suspend";
+            };
+          };
         };
       };
 
