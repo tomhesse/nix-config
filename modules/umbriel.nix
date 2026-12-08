@@ -166,6 +166,10 @@
             "Mod+L" = "window-focus-right";
             "Mod+J" = "window-focus-or-workspace-down";
             "Mod+K" = "window-focus-or-workspace-up";
+            "Mod+WheelUp" = "window-focus-left";
+            "Mod+WheelDown" = "window-focus-right";
+            "Mod+Ctrl+WheelUp" = "zoom-in";
+            "Mod+Ctrl+WheelDown" = "zoom-out";
             "Mod+Home" = "column-focus-first";
             "Mod+End" = "column-focus-last";
 
