@@ -47,7 +47,7 @@
           in
           [
             (nameValuePair "Mod+${key}" "workspace-switch --index ${toString i}")
-            (nameValuePair "Mod+Shift+${key}" "column-move-to-workspace --index ${toString i}")
+            (nameValuePair "Mod+Shift+${key}" "window-move-to-workspace --index ${toString i}")
           ]
         ) (range 1 10)
       );
@@ -161,6 +161,14 @@
               action = "window-toggle-maximize";
               repeat = false;
             };
+            "Mod+M" = {
+              action = "window-toggle-maximize-to-edges";
+              repeat = false;
+            };
+            "Mod+Alt+F" = {
+              action = "window-toggle-windowed-fullscreen";
+              repeat = false;
+            };
             "Mod+T" = {
               action = "window-toggle-floating";
               repeat = false;
@@ -173,6 +181,10 @@
               action = "window-toggle-pinned";
               repeat = false;
             };
+            "Mod+W" = {
+              action = "column-toggle-tabbed";
+              repeat = false;
+            };
             "Mod+C" = "column-center";
             "Mod+R" = "window-cycle-primary-extent";
             "Mod+Shift+R" = "window-cycle-secondary-extent";
@@ -180,13 +192,18 @@
             "Mod+Equal" = "window-modify-primary-extent +0.1";
             "Mod+Shift+Minus" = "window-modify-secondary-extent -0.1";
             "Mod+Shift+Equal" = "window-modify-secondary-extent +0.1";
-            "Mod+Comma" = "window-consume-from-right";
+            "Mod+Comma" = "window-consume-or-expel-left";
             "Mod+Period" = "window-consume-or-expel-right";
+            "Mod+Ctrl+Comma" = "window-consume-from-left";
+            "Mod+Ctrl+Period" = "window-consume-from-right";
 
             "Mod+H" = "window-focus-left";
             "Mod+L" = "window-focus-right";
             "Mod+J" = "window-focus-or-workspace-down";
             "Mod+K" = "window-focus-or-workspace-up";
+            "Mod+F1" = "window-focus-next";
+            "Mod+Alt+H" = "column-focus-tab-previous";
+            "Mod+Alt+L" = "column-focus-tab-next";
             "Mod+WheelUp" = "window-focus-left";
             "Mod+WheelDown" = "window-focus-right";
             "Mod+Ctrl+WheelUp" = "zoom-in";
@@ -216,8 +233,8 @@
             };
             "Mod+U" = "workspace-next";
             "Mod+I" = "workspace-previous";
-            "Mod+Shift+U" = "column-move-to-workspace-next";
-            "Mod+Shift+I" = "column-move-to-workspace-previous";
+            "Mod+Shift+U" = "window-move-to-workspace-next";
+            "Mod+Shift+I" = "window-move-to-workspace-previous";
             "Mod+Ctrl+U" = "workspace-move-down";
             "Mod+Ctrl+I" = "workspace-move-up";
 
@@ -236,7 +253,6 @@
             "Ctrl+Print" = "spawn ${noctalia} msg screenshot-fullscreen";
             "Alt+Print" = "spawn ${noctalia} msg screenshot-window";
 
-            "Mod+Alt+L" = "spawn ${noctalia} msg session lock";
             "Mod+Shift+E" = "spawn ${noctalia} msg panel-toggle session";
 
             "XF86AudioMute" = locked "volume-mute";
