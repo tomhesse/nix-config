@@ -72,6 +72,53 @@
         settings = {
           input.keyboard.layout = "eu";
           output = outputs;
+
+          window_rule = [
+            {
+              match.app_id = "^dev.noctalia.Noctalia$";
+              default_floating = true;
+              default_floating_size_px = {
+                width = 1020;
+                height = 900;
+              };
+            }
+            {
+              match.app_id = "^dev.noctalia.UmbrielSharePicker$";
+              default_floating = true;
+              default_floating_size_px = {
+                width = 800;
+                height = 600;
+              };
+            }
+            {
+              match.app_id = "^dev.noctalia.UmbrielShortcuts$";
+              default_floating = true;
+              default_floating_size_px = {
+                width = 940;
+                height = 640;
+              };
+            }
+            {
+              match.title = "^(Picture-in-Picture|Picture in picture)$";
+              default_floating = true;
+              default_maximize = false;
+              default_position = {
+                x = 20;
+                y = 20;
+                anchor = "bottom_right";
+              };
+            }
+            {
+              match.title = "^notificationtoasts_.+_desktop";
+              default_position = {
+                x = 0;
+                y = 0;
+                anchor = "bottom_right";
+              };
+              default_focused = false;
+              default_pinned = true;
+            }
+          ];
           keybinds = {
             "Mod+Shift+Slash" = "cheatsheet-toggle";
 
