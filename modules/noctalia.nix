@@ -40,6 +40,7 @@
             launch_apps_as_systemd_services = true;
             screenshot.directory = "${config.xdg.userDirs.pictures}/screenshots";
           };
+          bar.default.start = [ "workspaces" ];
           theme.builtin = "Catppuccin";
           wallpaper.default.path = "${config.wallpaper}";
 
