@@ -62,6 +62,7 @@
           ];
           scale = 1.0 * m.scale;
           transform = m.rotation;
+          vrr = "fullscreen";
           focus_at_startup = m.primary;
         };
       }) osConfig.monitors;
