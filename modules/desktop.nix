@@ -28,6 +28,7 @@
   flake.modules.homeManager.desktop = {
     imports = [
       self.modules.homeManager.cli
+      self.modules.homeManager.calendar
       self.modules.homeManager.claude
       self.modules.homeManager.editorconfig
       self.modules.homeManager.feishin
