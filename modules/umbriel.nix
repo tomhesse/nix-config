@@ -86,6 +86,7 @@
         package = null;
         settings = {
           include.optional.files = [ "noctalia.toml" ];
+          general.show_cheatsheet = false;
           input.keyboard.layout = "eu";
           output = outputs;
           events = mkIf (internal != [ ]) {
