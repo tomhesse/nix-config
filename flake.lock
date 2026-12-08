@@ -286,17 +286,17 @@
         "vpn-confinement": "vpn-confinement"
       },
       "locked": {
-        "lastModified": 1796399153,
-        "narHash": "sha256-PPWcGw1rvE6zJIe5RQentGeDhV2EEgl8GnRDsjc7VGQ=",
+        "lastModified": 1796679987,
+        "narHash": "sha256-5w7CMVJNMrpLmmYD12rPbxmHSZDFpIpqEdpM1AZaS/4=",
         "owner": "kiriwalawren",
         "repo": "nixflix",
-        "rev": "25a7853cd401f71718778943cf2546324e873df0",
+        "rev": "bdac86401c94621855ae1f7e00e4d87bc42e9731",
         "type": "github"
       },
       "original": {
         "owner": "kiriwalawren",
+        "ref": "v6.1.0",
         "repo": "nixflix",
-        "rev": "25a7853cd401f71718778943cf2546324e873df0",
         "type": "github"
       }
     },
@@ -585,11 +585,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1795894162,
-        "narHash": "sha256-gd/ELBtxxNGVD6f4pGBsQw3E/Yd6u0qfbZHT2E7NGvQ=",
+        "lastModified": 1796276933,
+        "narHash": "sha256-E2C564piKu5af5zZVZh2xQjz/eH45Dj8o8xRGfzT5L0=",
         "owner": "numtide",
         "repo": "treefmt-nix",
-        "rev": "36bb2486e0426bb2b4bee60f62378aa45f8a74e2",
+        "rev": "6a8b297e5511e51b6da5b6c72de8ff85aba1dcaf",
         "type": "github"
       },
       "original": {

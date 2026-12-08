@@ -3,7 +3,7 @@
   allowedUnfree = [ "unrar" ];
 
   flake-file.inputs.nixflix = {
-    url = "github:kiriwalawren/nixflix/25a7853cd401f71718778943cf2546324e873df0";
+    url = "github:kiriwalawren/nixflix/v6.1.0";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -26,6 +26,8 @@
       serviceSecret = name: config.sops.secrets."services/${name}".path;
 
       oidcApps = {
+        radarr = "Radarr";
+        radarr-anime = "Radarr Anime";
         sonarr = "Sonarr";
         sonarr-anime = "Sonarr Anime";
       };
@@ -211,8 +213,19 @@
 
       sender = name: "${name}@${config.msmtp.senderDomain}";
 
-      problemsOnly =
-        lib.genAttrs [
+      quietEvents = {
+        radarr = [
+          "onGrab"
+          "onDownload"
+          "onUpgrade"
+          "onMovieAdded"
+          "onMovieDelete"
+          "onMovieFileDelete"
+          "onMovieFileDeleteForUpgrade"
+          "onApplicationUpdate"
+        ];
+
+        sonarr = [
           "onGrab"
           "onDownload"
           "onUpgrade"
@@ -222,22 +235,22 @@
           "onEpisodeFileDelete"
           "onEpisodeFileDeleteForUpgrade"
           "onApplicationUpdate"
-        ] (_: false)
-        // {
-          onHealthIssue = true;
-          onHealthRestored = true;
-          onManualInteractionRequired = true;
-        };
+        ];
+      };
 
-      sonarrEmail =
+      arrEmail =
         name:
         {
           enable = true;
           useEncryption = 1;
           password._secret = serviceSecret "${name}/smtp-password";
           from = sender name;
+
+          onHealthIssue = true;
+          onHealthRestored = true;
+          onManualInteractionRequired = true;
         }
-        // problemsOnly;
+        // lib.genAttrs quietEvents.${lib.removeSuffix "-anime" name} (_: false);
     in
     {
       imports = [
@@ -250,7 +263,7 @@
         self.modules.nixos.postgresql
       ];
 
-      nixflix = {
+      nixflix = lib.mapAttrs (name: _: oidcApp name) oidcApps // {
         enable = true;
 
         mediaDir = "/srv/data/media";
@@ -315,9 +328,6 @@
           };
         };
 
-        sonarr = oidcApp "sonarr";
-        sonarr-anime = oidcApp "sonarr-anime";
-
         recyclarr = {
           enable = true;
           cleanupUnmanagedProfiles.enable = true;
@@ -356,15 +366,17 @@
                 "Screen Grabber"
               ];
 
-              library = typeOptions: {
-                typeOptions = lib.mkForce typeOptions;
-                subtitleDownloadLanguages = [
-                  "deu"
-                  "eng"
-                ];
-              };
+              subtitles.subtitleDownloadLanguages = [
+                "deu"
+                "eng"
+              ];
+
+              library = typeOptions: subtitles // { typeOptions = lib.mkForce typeOptions; };
             in
             {
+              Movies = subtitles;
+              "Anime Movies" = subtitles;
+
               Shows = library [
                 (fetchers "Series" [ "TheTVDB" "TheMovieDb" "The Open Movie Database" ] [ "TheTVDB" "TheMovieDb" ])
                 (fetchers "Season" [ "TheTVDB" "TheMovieDb" ] [ "TheTVDB" "TheMovieDb" ])
@@ -487,21 +499,21 @@
           settings.users.localLogin = false;
         };
 
-        notif.email = smtp // {
-          to = [ config.msmtp.adminAddress ];
+        notif.email =
+          smtp
+          // lib.genAttrs (lib.attrNames oidcApps) arrEmail
+          // {
+            to = [ config.msmtp.adminAddress ];
 
-          sonarr = sonarrEmail "sonarr";
-          sonarr-anime = sonarrEmail "sonarr-anime";
-
-          seerr = {
-            enable = true;
-            useEncryption = 1;
-            password._secret = serviceSecret "seerr/smtp-password";
-            from = sender "seerr";
-            senderName = "Seerr";
-            userEmailRequired = true;
+            seerr = {
+              enable = true;
+              useEncryption = 1;
+              password._secret = serviceSecret "seerr/smtp-password";
+              from = sender "seerr";
+              senderName = "Seerr";
+              userEmailRequired = true;
+            };
           };
-        };
 
         usenetClients.sabnzbd = {
           enable = true;
@@ -510,7 +522,6 @@
             misc = {
               api_key._secret = serviceSecret "sabnzbd/api-key";
               nzb_key._secret = serviceSecret "sabnzbd/nzb-key";
-              web_color = "Auto";
 
               unwanted_extensions = lib.concatStringsSep ", " unwantedExtensions;
               unwanted_extensions_mode = 0;
@@ -570,20 +581,6 @@
           secretDigest = "services/${name}/oidc-client-secret-digest";
         }) oidcApps;
       };
-
-      systemd.tmpfiles.settings."10-sabnzbd-categories" =
-        let
-          sabnzbd = config.nixflix.usenetClients.sabnzbd;
-        in
-        lib.listToAttrs (
-          map (category: {
-            name = "${sabnzbd.settings.misc.complete_dir}/${category.dir}";
-            value.d = {
-              inherit (sabnzbd) user group;
-              mode = "0775";
-            };
-          }) (lib.filter (category: category.dir != "") sabnzbd.settings.categories)
-        );
 
       services.nginx.virtualHosts = {
         # nixflix's server-level `return 444` would preempt the nginx module's 404 location.
