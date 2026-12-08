@@ -7,6 +7,7 @@
       self.modules.nixos.firefox
       self.modules.nixos.gnome-keyring
       self.modules.nixos.limine
+      self.modules.nixos.luciole
       self.modules.nixos.monitors
       self.modules.nixos.nautilus
       self.modules.nixos.networkmanager
@@ -45,6 +46,7 @@
       self.modules.homeManager.imv
       self.modules.homeManager.jellyfin-desktop
       self.modules.homeManager.kitty
+      self.modules.homeManager.luciole
       self.modules.homeManager.mpv
       self.modules.homeManager.nh
       self.modules.homeManager.niri

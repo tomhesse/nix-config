@@ -39,6 +39,7 @@
     };
     impermanence.url = "github:nix-community/impermanence";
     import-tree.url = "github:denful/import-tree";
+    luciole.url = "github:noctalia-dev/luciole/cachix";
     niri = {
       url = "github:sodiboo/niri-flake";
       inputs = {
