@@ -152,6 +152,10 @@
               "data/music" = dataset {
                 mountpoint = "/srv/data/media/music";
               };
+
+              documents = dataset {
+                mountpoint = "/srv/documents";
+              };
             };
           };
         };

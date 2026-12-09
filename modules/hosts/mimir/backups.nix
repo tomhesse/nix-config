@@ -21,6 +21,8 @@
       musicDataset = "tank/data/music";
       musicDir = config.disko.devices.zpool.tank.datasets."data/music".options.mountpoint;
 
+      documentsExport = config.disko.devices.zpool.tank.datasets.documents.options.mountpoint + "/export";
+
       homeassistantDataset = "tank/backups/homeassistant";
       homeassistantDir =
         config.disko.devices.zpool.tank.datasets."backups/homeassistant".options.mountpoint;
@@ -29,6 +31,11 @@
       unifiDir = config.disko.devices.zpool.tank.datasets."backups/unifi".options.mountpoint;
 
       sanity = {
+        documents = {
+          minSize = 0;
+          maxAgeDays = 2;
+        };
+
         services = {
           minSize = 0;
           maxAgeDays = 2;
@@ -121,6 +128,25 @@
             };
           };
 
+        offsite-documents = offsite "documents" // {
+          paths = [ documentsExport ];
+
+          backupPrepareCommand = "${config.systemd.package}/bin/systemctl start paperless-exporter.service";
+
+          pruneOpts = [
+            "--keep-daily 7"
+            "--keep-weekly 4"
+            "--keep-monthly 12"
+            "--keep-yearly 2"
+          ];
+
+          timerConfig = {
+            OnCalendar = "04:00";
+            Persistent = true;
+            RandomizedDelaySec = "1h";
+          };
+        };
+
         offsite-homeassistant =
           offsite "homeassistant"
           // snapshotCommands homeassistantDataset
@@ -181,6 +207,12 @@
           };
       };
 
+      services.paperless.exporter = {
+        enable = true;
+        directory = documentsExport;
+        onCalendar = null;
+      };
+
       systemd = {
         timers = {
           restic-check.timerConfig = {
@@ -195,6 +227,10 @@
         };
 
         services = {
+          paperless-exporter.serviceConfig.Type = "oneshot";
+
+          restic-backups-offsite-documents = resticService;
+
           restic-backups-offsite-homeassistant = resticService;
 
           restic-backups-offsite-music = resticService;

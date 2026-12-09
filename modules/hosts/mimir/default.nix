@@ -12,6 +12,7 @@
         self.modules.nixos.lldap
         self.modules.nixos.nixflix
         self.modules.nixos.nginx
+        self.modules.nixos.paperless
         self.modules.nixos.server
         self.modules.nixos.smartd
         self.modules.nixos.user-thesse

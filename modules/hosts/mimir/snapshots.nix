@@ -16,6 +16,8 @@
       "tank/backups/unifi".useTemplate = [ "unifi" ];
 
       "tank/data/music".useTemplate = [ "music" ];
+
+      "tank/documents".useTemplate = [ "documents" ];
     };
   };
 }

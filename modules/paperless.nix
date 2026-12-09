@@ -1,0 +1,93 @@
+{ self, ... }:
+{
+  flake.modules.nixos.paperless =
+    { config, ... }:
+    let
+      domain = "shrimphouse.xyz";
+      host = "paperless.${domain}";
+
+      paperlessSecret = {
+        sopsFile = ./hosts/${config.networking.hostName}/secrets/nixos.yaml;
+      };
+    in
+    {
+      imports = [
+        self.modules.nixos.authelia
+        self.modules.nixos.nginx
+        self.modules.nixos.postgresql
+      ];
+
+      services.paperless = {
+        enable = true;
+
+        domain = host;
+        configureNginx = true;
+        configureTika = true;
+        database.createLocally = true;
+
+        tesseractLanguages = null;
+
+        environmentFile = config.sops.templates."paperless-env".path;
+
+        settings = {
+          PAPERLESS_OCR_LANGUAGE = "deu+eng";
+
+          PAPERLESS_APPS = "allauth.socialaccount.providers.openid_connect";
+          PAPERLESS_SOCIAL_AUTO_SIGNUP = true;
+          PAPERLESS_SOCIAL_ACCOUNT_SYNC_SUPERUSER_GROUP = "admins";
+          PAPERLESS_DISABLE_REGULAR_LOGIN = true;
+          PAPERLESS_REDIRECT_LOGIN_TO_SSO = true;
+        };
+      };
+
+      services.nginx.virtualHosts.${host} = {
+        useACMEHost = domain;
+        extraConfig = "client_max_body_size 100M;";
+      };
+
+      authelia.oidcClients.paperless = {
+        name = "Paperless";
+        redirectUris = [ "https://${host}/accounts/oidc/authelia/login/callback/" ];
+        secretDigest = "services/paperless/oidc-client-secret-digest";
+        group = "paperless";
+      };
+
+      sops = {
+        secrets = {
+          "services/paperless/oidc-client-secret" = paperlessSecret;
+          "services/paperless/oidc-client-secret-digest" = paperlessSecret;
+        };
+
+        templates."paperless-env" = {
+          owner = config.services.paperless.user;
+          restartUnits = [ "paperless-web.service" ];
+
+          content = "PAPERLESS_SOCIALACCOUNT_PROVIDERS='${
+            builtins.toJSON {
+              openid_connect = {
+                SCOPE = [
+                  "openid"
+                  "profile"
+                  "email"
+                  "groups"
+                ];
+                OAUTH_PKCE_ENABLED = true;
+                APPS = [
+                  {
+                    provider_id = "authelia";
+                    name = "Authelia";
+                    client_id = "paperless";
+                    secret = config.sops.placeholder."services/paperless/oidc-client-secret";
+                    settings = {
+                      server_url = "https://auth.${domain}";
+                      token_auth_method = "client_secret_post";
+                    };
+                  }
+                ];
+              };
+            }
+          }'\n";
+        };
+      };
+    };
+}
