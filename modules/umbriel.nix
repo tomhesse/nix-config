@@ -121,6 +121,11 @@
               };
             }
             {
+              match.app_id = "^org\\.gnupg\\.pinentry-qt$";
+              default_pinned = true;
+              default_focused = true;
+            }
+            {
               match.title = "^(Picture-in-Picture|Picture in picture)$";
               default_floating = true;
               default_maximize = false;
