@@ -420,7 +420,9 @@
                 OpenSubUserName._secret = serviceSecret "jellyfin/opensubtitles-username";
                 OpenSubPassword._secret = serviceSecret "jellyfin/opensubtitles-password";
 
-                EnableSubdlCom = true;
+                # HACK: subbuzz 1.5.1.0 crashes on Subdl's relative download redirects;
+                # re-enable once a release fixes it.
+                EnableSubdlCom = false;
                 SubdlApiKey._secret = serviceSecret "jellyfin/subdl-api-key";
 
                 EnableSubSource = true;
