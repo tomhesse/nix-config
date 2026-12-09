@@ -5,6 +5,7 @@
       self.modules.nixos.base
       self.modules.nixos.bluetooth
       self.modules.nixos.firefox
+      self.modules.nixos.fwupd
       self.modules.nixos.gnome-keyring
       self.modules.nixos.limine
       self.modules.nixos.luciole
