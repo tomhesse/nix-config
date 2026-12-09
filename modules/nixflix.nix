@@ -296,11 +296,13 @@
                 name = "NZBgeek";
                 apiKey._secret = indexerKey "nzbgeek";
                 priority = 10;
+                vipExpiration = "2028-05-27";
               }
               {
                 name = "altHUB";
                 apiKey._secret = indexerKey "althub";
                 priority = 10;
+                vipExpiration = "2029-11-30";
               }
               {
                 name = "AnimeTosho (Usenet)";
@@ -313,6 +315,7 @@
                   name = "NinjaCentral";
                   apiKey._secret = indexerKey "ninjacentral";
                   priority = 20;
+                  vipExpiration = "2029-05-17";
                 }
                 // limitedTo 2000 450
               )
@@ -321,6 +324,7 @@
                   name = "DrunkenSlug";
                   apiKey._secret = indexerKey "drunkenslug";
                   priority = 30;
+                  vipExpiration = "2028-03-21";
                 }
                 // limitedTo 1000 100
               )
