@@ -12,6 +12,8 @@
       unit = "authelia-${instance.name}.service";
 
       hasOidcClients = config.authelia.oidcClients != { };
+
+      oidcGroups = lib.unique (lib.mapAttrsToList (_: client: client.group) config.authelia.oidcClients);
     in
     {
       imports = [
@@ -45,11 +47,17 @@
                   type = lib.types.str;
                   description = "Name of the sops secret holding the hashed client secret, declared by the client.";
                 };
+
+                group = lib.mkOption {
+                  type = lib.types.str;
+                  default = "admins";
+                  description = "lldap group whose members may log in, with two factors.";
+                };
               };
             }
           );
           default = { };
-          description = "OpenID Connect clients keyed by client ID, restricted to the admins group with two factors.";
+          description = "OpenID Connect clients keyed by client ID, each restricted to one lldap group with two factors.";
         };
 
         nginxAuthRequest = lib.mkOption {
@@ -80,7 +88,8 @@
           groups = [
             "admins"
             "users"
-          ];
+          ]
+          ++ oidcGroups;
 
           serviceAccounts.authelia = {
             email = "authelia@${domain}";
@@ -157,16 +166,16 @@
                   };
 
               identity_providers.oidc = lib.mkIf hasOidcClients {
-                authorization_policies.admins = {
+                authorization_policies = lib.genAttrs oidcGroups (group: {
                   default_policy = "deny";
 
                   rules = [
                     {
-                      subject = "group:admins";
+                      subject = "group:${group}";
                       policy = "two_factor";
                     }
                   ];
-                };
+                });
               };
 
               session = {
@@ -288,7 +297,7 @@
               client_name = client.name;
               client_secret = config.sops.placeholder.${client.secretDigest};
               public = false;
-              authorization_policy = "admins";
+              authorization_policy = client.group;
               consent_mode = "pre-configured";
               pre_configured_consent_duration = "1 month";
               require_pkce = true;
