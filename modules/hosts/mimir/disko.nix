@@ -156,6 +156,11 @@
               documents = dataset {
                 mountpoint = "/srv/documents";
               };
+
+              photos = dataset {
+                mountpoint = "/srv/photos";
+                recordsize = "1M";
+              };
             };
           };
         };

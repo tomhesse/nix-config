@@ -32,14 +32,6 @@
           autoprune = true;
         };
 
-        immich = {
-          hourly = 0;
-          daily = 30;
-          monthly = 0;
-          autosnap = true;
-          autoprune = true;
-        };
-
         media = {
           hourly = 0;
           daily = 0;
@@ -53,6 +45,14 @@
           hourly = 0;
           daily = 30;
           weekly = 8;
+          monthly = 0;
+          autosnap = true;
+          autoprune = true;
+        };
+
+        photos = {
+          hourly = 0;
+          daily = 30;
           monthly = 0;
           autosnap = true;
           autoprune = true;

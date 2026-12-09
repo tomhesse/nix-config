@@ -18,6 +18,8 @@
       "tank/data/music".useTemplate = [ "music" ];
 
       "tank/documents".useTemplate = [ "documents" ];
+
+      "tank/photos".useTemplate = [ "photos" ];
     };
   };
 }

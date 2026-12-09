@@ -27,6 +27,10 @@
       homeassistantDir =
         config.disko.devices.zpool.tank.datasets."backups/homeassistant".options.mountpoint;
 
+      photosDataset = "tank/photos";
+      photosSnapshot =
+        config.disko.devices.zpool.tank.datasets.photos.options.mountpoint + "/.zfs/snapshot/restic";
+
       unifiDataset = "tank/backups/unifi";
       unifiDir = config.disko.devices.zpool.tank.datasets."backups/unifi".options.mountpoint;
 
@@ -49,6 +53,11 @@
         music = {
           minSize = 0;
           maxAgeDays = 9;
+        };
+
+        photos = {
+          minSize = 0;
+          maxAgeDays = 2;
         };
 
         unifi = {
@@ -147,6 +156,31 @@
           };
         };
 
+        offsite-photos =
+          offsite "photos"
+          // snapshotCommands photosDataset
+          // {
+            paths = [ photosSnapshot ];
+
+            exclude = [
+              "${photosSnapshot}/encoded-video"
+              "${photosSnapshot}/thumbs"
+            ];
+
+            pruneOpts = [
+              "--keep-daily 7"
+              "--keep-weekly 4"
+              "--keep-monthly 12"
+              "--keep-yearly 2"
+            ];
+
+            timerConfig = {
+              OnCalendar = "05:00";
+              Persistent = true;
+              RandomizedDelaySec = "1h";
+            };
+          };
+
         offsite-homeassistant =
           offsite "homeassistant"
           // snapshotCommands homeassistantDataset
@@ -234,6 +268,8 @@
           restic-backups-offsite-homeassistant = resticService;
 
           restic-backups-offsite-music = resticService;
+
+          restic-backups-offsite-photos = resticService;
 
           restic-backups-offsite-services = resticService;
 
