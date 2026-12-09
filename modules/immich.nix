@@ -28,6 +28,11 @@
 
           storageTemplate.enabled = true;
 
+          machineLearning = {
+            clip.modelName = "ViT-SO400M-16-SigLIP2-256__webli";
+            ocr.modelName = "LATIN__PP-OCRv5_mobile";
+          };
+
           passwordLogin.enabled = false;
 
           oauth = {
