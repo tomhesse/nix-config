@@ -14,6 +14,10 @@
       hasOidcClients = config.authelia.oidcClients != { };
 
       oidcGroups = lib.unique (lib.mapAttrsToList (_: client: client.group) config.authelia.oidcClients);
+
+      claimingClients = lib.filterAttrs (_: client: client.claims != { }) config.authelia.oidcClients;
+
+      oidcClaims = lib.mergeAttrsList (lib.mapAttrsToList (_: client: client.claims) claimingClients);
     in
     {
       imports = [
@@ -52,6 +56,15 @@
                   type = lib.types.str;
                   default = "admins";
                   description = "lldap group whose members may log in, with two factors.";
+                };
+
+                claims = lib.mkOption {
+                  type = lib.types.attrsOf lib.types.str;
+                  default = { };
+                  example = {
+                    immich_role = "'admins' in groups ? 'admin' : 'user'";
+                  };
+                  description = "Extra claims computed by an authelia expression over the user's attributes, each released under a scope of its own name.";
                 };
               };
             }
@@ -165,7 +178,17 @@
                     ];
                   };
 
+              definitions = lib.mkIf (oidcClaims != { }) {
+                user_attributes = lib.mapAttrs (_: expression: { inherit expression; }) oidcClaims;
+              };
+
               identity_providers.oidc = lib.mkIf hasOidcClients {
+                claims_policies = lib.mapAttrs (_: client: {
+                  custom_claims = lib.mapAttrs (claim: _: { attribute = claim; }) client.claims;
+                }) claimingClients;
+
+                scopes = lib.mapAttrs (claim: _: { claims = [ claim ]; }) oidcClaims;
+
                 authorization_policies = lib.genAttrs oidcGroups (group: {
                   default_policy = "deny";
 
@@ -292,27 +315,32 @@
           restartUnits = [ unit ];
 
           content = builtins.toJSON {
-            identity_providers.oidc.clients = lib.mapAttrsToList (id: client: {
-              client_id = id;
-              client_name = client.name;
-              client_secret = config.sops.placeholder.${client.secretDigest};
-              public = false;
-              authorization_policy = client.group;
-              consent_mode = "pre-configured";
-              pre_configured_consent_duration = "1 month";
-              require_pkce = true;
-              pkce_challenge_method = "S256";
-              redirect_uris = client.redirectUris;
-              scopes = [
-                "openid"
-                "profile"
-                "email"
-                "groups"
-              ];
-              response_types = [ "code" ];
-              grant_types = [ "authorization_code" ];
-              token_endpoint_auth_method = "client_secret_post";
-            }) config.authelia.oidcClients;
+            identity_providers.oidc.clients = lib.mapAttrsToList (
+              id: client:
+              {
+                client_id = id;
+                client_name = client.name;
+                client_secret = config.sops.placeholder.${client.secretDigest};
+                public = false;
+                authorization_policy = client.group;
+                consent_mode = "pre-configured";
+                pre_configured_consent_duration = "1 month";
+                require_pkce = true;
+                pkce_challenge_method = "S256";
+                redirect_uris = client.redirectUris;
+                scopes = [
+                  "openid"
+                  "profile"
+                  "email"
+                  "groups"
+                ]
+                ++ lib.attrNames client.claims;
+                response_types = [ "code" ];
+                grant_types = [ "authorization_code" ];
+                token_endpoint_auth_method = "client_secret_post";
+              }
+              // lib.optionalAttrs (client.claims != { }) { claims_policy = id; }
+            ) config.authelia.oidcClients;
           };
         };
       };
