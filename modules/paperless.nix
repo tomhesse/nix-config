@@ -44,6 +44,12 @@
           PAPERLESS_EMAIL_USE_SSL = true;
           PAPERLESS_EMAIL_HOST_USER = "608deeb4-b226-44f7-bb38-4354d8029c7e";
           PAPERLESS_EMAIL_FROM = "Paperless <paperless@${config.msmtp.senderDomain}>";
+
+          PAPERLESS_AI_ENABLED = true;
+          PAPERLESS_AI_LLM_BACKEND = "openai-like";
+          PAPERLESS_AI_LLM_ENDPOINT = "https://api.scaleway.ai/v1";
+          PAPERLESS_AI_LLM_MODEL = "qwen3.6-35b-a3b";
+          PAPERLESS_AI_LLM_OUTPUT_LANGUAGE = "German";
         };
       };
 
@@ -61,6 +67,7 @@
 
       sops = {
         secrets = {
+          "services/paperless/ai-api-key" = paperlessSecret;
           "services/paperless/oidc-client-secret" = paperlessSecret;
           "services/paperless/oidc-client-secret-digest" = paperlessSecret;
           "services/paperless/smtp-password" = paperlessSecret;
@@ -74,6 +81,7 @@
           ];
 
           content = ''
+            PAPERLESS_AI_LLM_API_KEY='${config.sops.placeholder."services/paperless/ai-api-key"}'
             PAPERLESS_EMAIL_HOST_PASSWORD='${config.sops.placeholder."services/paperless/smtp-password"}'
             PAPERLESS_SOCIALACCOUNT_PROVIDERS='${
               builtins.toJSON {
