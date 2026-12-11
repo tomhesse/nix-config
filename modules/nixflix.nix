@@ -538,6 +538,7 @@
               action_on_unwanted_extensions = 2;
               pause_on_pwrar = 2;
               pre_check = false;
+              direct_unpack = true;
 
               email_server = "${smtp.server}:${toString smtp.port}";
               email_account = smtp.username;
