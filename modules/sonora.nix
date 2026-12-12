@@ -21,7 +21,10 @@
 
       programs.sonora = {
         enable = true;
-        settings.appearance.theme = "catppuccin/${config.catppuccin.flavor}";
+        settings = {
+          discord_presence = true;
+          appearance.theme = "catppuccin/${config.catppuccin.flavor}";
+        };
       };
 
       sops.secrets."services/spotify/soloist-key".path =
