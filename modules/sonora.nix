@@ -23,6 +23,7 @@
         enable = true;
         settings = {
           discord_presence = true;
+          unscrobbled = [ "spotify" ];
           appearance.theme = "catppuccin/${config.catppuccin.flavor}";
         };
       };
