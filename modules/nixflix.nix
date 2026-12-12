@@ -375,23 +375,19 @@
                 "eng"
               ];
 
-              library = typeOptions: subtitles // { typeOptions = lib.mkForce typeOptions; };
+              series = subtitles // {
+                typeOptions = lib.mkForce [
+                  (fetchers "Series" [ "TheTVDB" "TheMovieDb" "The Open Movie Database" ] [ "TheTVDB" "TheMovieDb" ])
+                  (fetchers "Season" [ "TheTVDB" "TheMovieDb" ] [ "TheTVDB" "TheMovieDb" ])
+                  (fetchers "Episode" [ "TheTVDB" "The Open Movie Database" ] episodeImages)
+                ];
+              };
             in
             {
               Movies = subtitles;
               "Anime Movies" = subtitles;
-
-              Shows = library [
-                (fetchers "Series" [ "TheTVDB" "TheMovieDb" "The Open Movie Database" ] [ "TheTVDB" "TheMovieDb" ])
-                (fetchers "Season" [ "TheTVDB" "TheMovieDb" ] [ "TheTVDB" "TheMovieDb" ])
-                (fetchers "Episode" [ "TheTVDB" "The Open Movie Database" ] episodeImages)
-              ];
-
-              Anime = library [
-                (fetchers "Series" [ "AniDB" "TheTVDB" "TheMovieDb" ] [ "AniDB" "TheTVDB" "TheMovieDb" ])
-                (fetchers "Season" [ "AniDB" "TheTVDB" ] [ "AniDB" "TheTVDB" ])
-                (fetchers "Episode" [ "TheTVDB" "AniDB" ] episodeImages)
-              ];
+              Shows = series;
+              Anime = series;
             };
 
           users.nixflix = {
@@ -400,8 +396,6 @@
           };
 
           plugins = {
-            # nixflix configures AniDB for the anime libraries but leaves it disabled since #339.
-            AniDB.enable = true;
             "Intro Skipper".enable = true;
             "Playback Reporting".enable = true;
             "TMDb Box Sets".enable = true;
