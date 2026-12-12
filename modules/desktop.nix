@@ -15,6 +15,7 @@
       self.modules.nixos.noctalia-greeter
       self.modules.nixos.pipewire
       self.modules.nixos.plymouth
+      self.modules.nixos.sonora
       self.modules.nixos.steam
       self.modules.nixos.thunderbird
       self.modules.nixos.trash
@@ -52,6 +53,7 @@
       self.modules.homeManager.opentofu
       self.modules.homeManager.pipewire
       self.modules.homeManager.qt
+      self.modules.homeManager.sonora
       self.modules.homeManager.steam
       self.modules.homeManager.thunderbird
       self.modules.homeManager.trash
