@@ -24,6 +24,7 @@
         settings = {
           discord_presence = true;
           unscrobbled = [ "spotify" ];
+          skip_ai_music = true;
           appearance.theme = "catppuccin/${config.catppuccin.flavor}";
         };
       };
