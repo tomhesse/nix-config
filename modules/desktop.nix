@@ -33,7 +33,6 @@
       self.modules.homeManager.calendar
       self.modules.homeManager.claude
       self.modules.homeManager.editorconfig
-      self.modules.homeManager.feishin
       self.modules.homeManager.firefox
       self.modules.homeManager.fish
       self.modules.homeManager.fonts
