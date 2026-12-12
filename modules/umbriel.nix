@@ -95,6 +95,8 @@
             lid_open = "${umbriel} msg output-enable ${panel}";
           };
 
+          scratchpad = [ { name = "main"; } ];
+
           window_rule = [
             {
               match.app_id = "^dev.noctalia.Noctalia$";
@@ -247,15 +249,15 @@
             "Mod+Ctrl+I" = "workspace-move-up";
 
             "Mod+Shift+Space" = {
-              action = "window-move-to-scratchpad";
+              action = "window-move-to-scratchpad main";
               repeat = false;
             };
-            "Mod+Space" = "scratchpad-toggle";
+            "Mod+Space" = "scratchpad-toggle main";
             "Mod+Ctrl+Space" = {
-              action = "window-restore-from-scratchpad";
+              action = "window-restore-from-scratchpad main";
               repeat = false;
             };
-            "Mod+Tab" = "scratchpad-focus-next";
+            "Mod+Tab" = "scratchpad-focus-next main";
 
             "Print" = "spawn ${noctalia} msg screenshot-region";
             "Ctrl+Print" = "spawn ${noctalia} msg screenshot-fullscreen";
