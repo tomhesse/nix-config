@@ -26,7 +26,15 @@
     };
 
   flake.modules.homeManager.noctalia =
-    { config, ... }:
+    {
+      config,
+      lib,
+      pkgs,
+      ...
+    }:
+    let
+      kbdBacklight = "${lib.getExe pkgs.brightnessctl} --device='*::kbd_backlight' --quiet";
+    in
     {
       imports = [
         inputs.noctalia.homeModules.default
@@ -90,6 +98,12 @@
             screen-off = {
               timeout = 330;
               action = "screen_off";
+            };
+            keyboard-backlight-off = {
+              timeout = 330;
+              action = "command";
+              command = "${kbdBacklight} --save set 0";
+              resume_command = "${kbdBacklight} --restore";
             };
             suspend = {
               timeout = 1800;
