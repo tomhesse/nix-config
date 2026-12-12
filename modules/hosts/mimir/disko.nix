@@ -129,6 +129,19 @@
                 refquota = "10G";
               };
 
+              "backups/restic" = container {
+                mountpoint = "/srv/backups/restic";
+                recordsize = "1M";
+              };
+
+              "backups/restic/loki" = dataset {
+                mountpoint = "/srv/backups/restic/loki";
+              };
+
+              "backups/restic/tyr" = dataset {
+                mountpoint = "/srv/backups/restic/tyr";
+              };
+
               "backups/timemachine" = container {
                 mountpoint = "/srv/backups/timemachine";
                 recordsize = "1M";

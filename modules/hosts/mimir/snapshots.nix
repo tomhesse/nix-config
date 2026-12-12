@@ -8,6 +8,11 @@
 
       "tank/backups/homeassistant".useTemplate = [ "homeassistant" ];
 
+      "tank/backups/restic" = {
+        useTemplate = [ "restic" ];
+        recursive = true;
+      };
+
       "tank/backups/timemachine" = {
         useTemplate = [ "timemachine" ];
         recursive = true;
