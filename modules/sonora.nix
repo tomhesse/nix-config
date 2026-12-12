@@ -28,6 +28,25 @@
         };
       };
 
+      programs.umbriel.settings = {
+        scratchpad = [
+          {
+            name = "music";
+            spawn_when_empty = "${config.home.profileDirectory}/bin/sonora";
+            hide_when_empty = true;
+            proportional_size = true;
+          }
+        ];
+        window_rule = [
+          {
+            match.app_id = "^sonora$";
+            default_scratchpad = "music";
+            default_focused = true;
+          }
+        ];
+        keybinds."Mod+S" = "scratchpad-toggle music";
+      };
+
       sops.secrets."services/spotify/soloist-key".path =
         "${config.xdg.dataHome}/sonora/accounts/spotify/soloist/key";
 
