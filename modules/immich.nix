@@ -20,6 +20,22 @@
         self.modules.nixos.postgresql
       ];
 
+      nixpkgs.overlays = [
+        (_: prev: {
+          pythonPackagesExtensions = prev.pythonPackagesExtensions ++ [
+            (_: pyPrev: {
+              # HACK: openexr 3.5.4 pins newer build tools than nixos-26.11 ships, which breaks
+              # immich-ml through pillow-jxl-plugin. Drop once NixOS/nixpkgs#601538 is in the channel.
+              openexr = pyPrev.openexr.overridePythonAttrs {
+                postPatch = ''
+                  sed -i 's/==[^"]*"/"/g' pyproject.toml
+                '';
+              };
+            })
+          ];
+        })
+      ];
+
       services.immich = {
         enable = true;
 
