@@ -10,7 +10,7 @@
   },
   "lockFileMaintenance": {
     "enabled": true,
-    "schedule": ["before 6am on sunday"],
+    "schedule": ["* 0-3 * * 0"],
     "commitMessageAction": "update the flake inputs",
     "semanticCommitScope": "flake",
     "automerge": true
