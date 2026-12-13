@@ -89,7 +89,19 @@
           };
           item_fields.multidisc = "1 if disctotal > 1 else 0";
           convert.dest = "${config.xdg.userDirs.extraConfig.TEMP}/MP3s";
-          fetchart.cautious = true;
+          fetchart = {
+            cautious = true;
+            enforce_ratio = "2%";
+            minwidth = 500;
+            sources = [
+              "filesystem"
+              { coverart = "release"; }
+              "itunes"
+              { coverart = "releasegroup"; }
+              "amazon"
+              "albumart"
+            ];
+          };
           replaygain.backend = "ffmpeg";
         };
       };
