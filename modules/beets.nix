@@ -28,7 +28,9 @@
             fetchart.enable = true;
             info.enable = true;
             inline.enable = true;
-            lastgenre.enable = true;
+            # TODO: bring lastgenre back once nixpkgs ships beets >= 2.15.0. Last.fm only serves
+            # tags to keys owned by Pro accounts, and 2.15.0 lets lastgenre read a personal
+            # lastfm.api_key (beetbox/beets#7176); keep the key quoted in YAML.
             musicbrainz.enable = true;
             replaygain.enable = true;
           }
@@ -45,7 +47,6 @@
             "fetchart"
             "info"
             "inline"
-            "lastgenre"
             "musicbrainz"
             "replaygain"
           ]
