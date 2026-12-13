@@ -83,7 +83,7 @@
             };
           };
           paths = {
-            default = "$albumartist/$year - $album%aunique{}/%if{$multidisc,Disc $disc/}$track - $title";
+            default = "%if{$albumartists,%first{$albumartists},$albumartist}/$year - $album%aunique{}/%if{$multidisc,Disc $disc/}$track - $title";
             singleton = "Non-Album/$artist/$title";
             comp = "Compilations/$year - $album%aunique{}/$track - $artist - $title";
           };
