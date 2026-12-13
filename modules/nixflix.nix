@@ -370,12 +370,16 @@
                 "Screen Grabber"
               ];
 
-              subtitles.subtitleDownloadLanguages = [
-                "deu"
-                "eng"
-              ];
+              common = {
+                enableEmbeddedTitles = false;
+                enableEmbeddedEpisodeInfos = false;
+                subtitleDownloadLanguages = [
+                  "deu"
+                  "eng"
+                ];
+              };
 
-              series = subtitles // {
+              series = common // {
                 typeOptions = lib.mkForce [
                   (fetchers "Series" [ "TheTVDB" "TheMovieDb" "The Open Movie Database" ] [ "TheTVDB" "TheMovieDb" ])
                   (fetchers "Season" [ "TheTVDB" "TheMovieDb" ] [ "TheTVDB" "TheMovieDb" ])
@@ -384,8 +388,8 @@
               };
             in
             {
-              Movies = subtitles;
-              "Anime Movies" = subtitles;
+              Movies = common;
+              "Anime Movies" = common;
               Shows = series;
               Anime = series;
             };
