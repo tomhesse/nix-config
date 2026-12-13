@@ -14,5 +14,7 @@
       services.nfs.server.exports = ''
         ${musicDir} 10.0.10.11(${export "rw"}) 10.0.10.12(${export "ro"})
       '';
+
+      systemd.tmpfiles.rules = [ "z ${musicDir} 2775 thesse media -" ];
     };
 }
