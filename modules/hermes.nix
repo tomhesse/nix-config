@@ -92,7 +92,7 @@
             args = [
               "--python"
               (lib.getExe pkgs.python3)
-              "unifi-network-mcp==0.53.2"
+              "unifi-network-mcp==0.58.0"
             ];
             env = {
               UV_PYTHON_DOWNLOADS = "never";
