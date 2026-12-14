@@ -414,6 +414,19 @@
             };
             Trakt.enable = true;
 
+            Moonbase = {
+              enable = true;
+
+              config = {
+                SeerrEnabled = true;
+                SeerrUrl = "http://localhost:${toString config.nixflix.seerr.port}";
+                PublicServerUrl = "https://${hostOf config.nixflix.jellyfin.subdomain}";
+                SeerrWebhookSecret._secret = serviceSecret "jellyfin/moonbase-webhook-secret";
+
+                AnimeMarkersEnabled = true;
+              };
+            };
+
             subbuzz = {
               enable = true;
 
@@ -523,6 +536,17 @@
             };
           };
 
+        notif.webhook.seerr = {
+          enable = true;
+          url = "http://${config.nixflix.jellyfin.connectionAddress}:${toString config.nixflix.jellyfin.network.internalHttpPort}/Moonfin/Seerr/Webhook";
+          headers = [
+            {
+              key = "X-Moonfin-Webhook-Secret";
+              value._secret = serviceSecret "jellyfin/moonbase-webhook-secret";
+            }
+          ];
+        };
+
         usenetClients.sabnzbd = {
           enable = true;
 
@@ -604,6 +628,7 @@
           "services/jellyfin/admin-password"
           "services/jellyfin/api-key"
           "services/jellyfin/ldap-password"
+          "services/jellyfin/moonbase-webhook-secret"
           "services/jellyfin/opensubtitles-password"
           "services/jellyfin/opensubtitles-username"
           "services/jellyfin/subdl-api-key"
