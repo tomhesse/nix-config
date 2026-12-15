@@ -422,6 +422,8 @@
                 SeerrUrl = "http://localhost:${toString config.nixflix.seerr.port}";
                 PublicServerUrl = "https://${hostOf config.nixflix.jellyfin.subdomain}";
                 SeerrWebhookSecret._secret = serviceSecret "jellyfin/moonbase-webhook-secret";
+                MdblistApiKey._secret = serviceSecret "jellyfin/mdblist-api-key";
+                TmdbApiKey._secret = serviceSecret "jellyfin/tmdb-api-key";
 
                 AnimeMarkersEnabled = true;
               };
@@ -628,11 +630,13 @@
           "services/jellyfin/admin-password"
           "services/jellyfin/api-key"
           "services/jellyfin/ldap-password"
+          "services/jellyfin/mdblist-api-key"
           "services/jellyfin/moonbase-webhook-secret"
           "services/jellyfin/opensubtitles-password"
           "services/jellyfin/opensubtitles-username"
           "services/jellyfin/subdl-api-key"
           "services/jellyfin/subsource-api-key"
+          "services/jellyfin/tmdb-api-key"
           "services/navidrome/admin-password"
           "services/navidrome/lastfm-api-key"
           "services/navidrome/lastfm-api-secret"
