@@ -46,6 +46,7 @@
 
           machineLearning = {
             clip.modelName = "ViT-SO400M-16-SigLIP2-256__webli";
+            facialRecognition.minScore = 0.6;
             ocr.modelName = "LATIN__PP-OCRv5_mobile";
           };
 
