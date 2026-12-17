@@ -41,7 +41,7 @@
     import-tree.url = "github:denful/import-tree";
     luciole.url = "github:noctalia-dev/luciole/cachix";
     nixflix = {
-      url = "github:kiriwalawren/nixflix/v6.1.0";
+      url = "github:kiriwalawren/nixflix/v7.0.0";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nixos-hardware.url = "github:NixOS/nixos-hardware";

@@ -3,7 +3,7 @@
   allowedUnfree = [ "unrar" ];
 
   flake-file.inputs.nixflix = {
-    url = "github:kiriwalawren/nixflix/v6.1.0";
+    url = "github:kiriwalawren/nixflix/v7.0.0";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -11,7 +11,6 @@
     {
       config,
       lib,
-      pkgs,
       ...
     }:
     let
@@ -419,39 +418,7 @@
             };
             Trakt.enable = true;
 
-            "File Transformation" = {
-              enable = true;
-
-              # HACK: nixflix's catalog builder requires `overview`, which this plugin's entry
-              # lacks; drop `package` once nixflix treats it as optional.
-              package =
-                let
-                  name = "File Transformation";
-                  version = "3.0.3.0";
-                  meta = pkgs.writeText "file-transformation-meta.json" (
-                    builtins.toJSON {
-                      inherit name version;
-                      guid = "5e87cc92-571a-4d8d-8d98-d2d4147f9f90";
-                      targetAbi = "12.4.0.0";
-                      autoUpdate = false;
-                    }
-                  );
-                in
-                pkgs.runCommand "file-transformation-${version}"
-                  {
-                    src = pkgs.fetchzip {
-                      url = "https://github.com/IAmParadox27/jellyfin-plugin-file-transformation/releases/download/${version}/Release-12.4.0.zip";
-                      hash = "sha256-L9GFSHvFZ3h4f6Lr6bYSwzen3fMZ/3ZHHhihF0a637E=";
-                      stripRoot = false;
-                    };
-                    passthru.pluginDirName = name;
-                  }
-                  ''
-                    cp -r $src $out
-                    chmod u+w $out
-                    cp ${meta} $out/meta.json
-                  '';
-            };
+            "File Transformation".enable = true;
 
             Moonbase = {
               enable = true;
