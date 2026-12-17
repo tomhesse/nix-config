@@ -16,6 +16,7 @@
 
       dates = "10:00";
       randomizedDelaySec = "15m";
+      fixedRandomDelay = true;
 
       # The window is a check after the build, not a wait: finishing before
       # lower skips the reboot just like finishing after upper, so dates sits on
