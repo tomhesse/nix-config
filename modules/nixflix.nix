@@ -525,7 +525,10 @@
           apiKey._secret = serviceSecret "seerr/api-key";
           subdomain = "requests";
 
-          settings.users.localLogin = false;
+          settings = {
+            users.localLogin = false;
+            network.trustProxy = true;
+          };
         };
 
         notif.email =
