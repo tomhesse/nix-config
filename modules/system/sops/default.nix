@@ -16,12 +16,12 @@
 
       options.sops.hostSecretsFile = lib.mkOption {
         type = lib.types.path;
-        default = ../../secrets/hosts/${config.networking.hostName}/nixos.yaml;
+        default = ../../../secrets/hosts/${config.networking.hostName}/nixos.yaml;
         description = "The sops file holding this host's own secrets.";
       };
 
       config.sops = {
-        defaultSopsFile = ../../secrets/nixos.yaml;
+        defaultSopsFile = ../../../secrets/nixos.yaml;
         age.sshKeyPaths = map (key: key.path) keys;
       };
     };
@@ -36,7 +36,7 @@
       imports = [ inputs.sops-nix.homeManagerModules.sops ];
 
       sops = {
-        defaultSopsFile = ../../secrets + "/${config.home.username}.yaml";
+        defaultSopsFile = ../../../secrets + "/${config.home.username}.yaml";
         age.keyFile =
           if osConfig != null then
             osConfig.sops.secrets."users/${config.home.username}/age-key".path

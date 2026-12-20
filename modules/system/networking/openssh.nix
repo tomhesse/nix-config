@@ -1,5 +1,5 @@
 let
-  hostsDir = ./hosts;
+  hostsDir = ../../hosts;
   hostsDirContents = builtins.readDir hostsDir;
   hostNames = builtins.filter (name: hostsDirContents.${name} == "directory") (
     builtins.attrNames hostsDirContents
