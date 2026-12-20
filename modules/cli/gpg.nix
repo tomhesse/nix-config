@@ -2,7 +2,7 @@
   flake.modules.homeManager.gpg =
     { config, pkgs, ... }:
     let
-      tomhessePublicKey = ./users/thesse/gpg.asc;
+      tomhessePublicKey = ../users/thesse/gpg.asc;
     in
     {
       programs.gpg = {
