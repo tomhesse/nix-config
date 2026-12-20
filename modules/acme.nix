@@ -20,7 +20,7 @@
       };
 
       sops.secrets."services/acme/scaleway-secret-key" = {
-        sopsFile = ./hosts/${config.networking.hostName}/secrets/nixos.yaml;
+        sopsFile = config.sops.hostSecretsFile;
       };
     };
 }

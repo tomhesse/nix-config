@@ -6,7 +6,7 @@
   };
 
   flake.modules.nixos.sops =
-    { config, ... }:
+    { config, lib, ... }:
     let
       isEd25519 = key: key.type == "ed25519";
       keys = builtins.filter isEd25519 config.services.openssh.hostKeys;
@@ -14,8 +14,14 @@
     {
       imports = [ inputs.sops-nix.nixosModules.sops ];
 
-      sops = {
-        defaultSopsFile = ./secrets/nixos.yaml;
+      options.sops.hostSecretsFile = lib.mkOption {
+        type = lib.types.path;
+        default = ../../secrets/hosts/${config.networking.hostName}/nixos.yaml;
+        description = "The sops file holding this host's own secrets.";
+      };
+
+      config.sops = {
+        defaultSopsFile = ../../secrets/nixos.yaml;
         age.sshKeyPaths = map (key: key.path) keys;
       };
     };
@@ -30,7 +36,7 @@
       imports = [ inputs.sops-nix.homeManagerModules.sops ];
 
       sops = {
-        defaultSopsFile = ./secrets + "/${config.home.username}.yaml";
+        defaultSopsFile = ../../secrets + "/${config.home.username}.yaml";
         age.keyFile =
           if osConfig != null then
             osConfig.sops.secrets."users/${config.home.username}/age-key".path

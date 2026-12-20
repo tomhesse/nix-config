@@ -293,7 +293,7 @@
         sops.secrets =
           let
             autheliaSecret = {
-              sopsFile = ./hosts/${config.networking.hostName}/secrets/nixos.yaml;
+              sopsFile = config.sops.hostSecretsFile;
               owner = instance.user;
               restartUnits = [ unit ];
             };
