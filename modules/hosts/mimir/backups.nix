@@ -34,6 +34,10 @@
       unifiDataset = "tank/backups/unifi";
       unifiDir = config.disko.devices.zpool.tank.datasets."backups/unifi".options.mountpoint;
 
+      kib = 1024;
+      mib = 1024 * kib;
+      gib = 1024 * mib;
+
       sanity = {
         documents = {
           minSize = 0;
@@ -41,27 +45,27 @@
         };
 
         services = {
-          minSize = 0;
+          minSize = gib;
           maxAgeDays = 2;
         };
 
         homeassistant = {
-          minSize = 0;
+          minSize = 512 * mib;
           maxAgeDays = 2;
         };
 
         music = {
-          minSize = 0;
+          minSize = 10 * gib;
           maxAgeDays = 9;
         };
 
         photos = {
-          minSize = 0;
+          minSize = 4 * gib;
           maxAgeDays = 2;
         };
 
         unifi = {
-          minSize = 0;
+          minSize = 256 * kib;
           maxAgeDays = 2;
         };
       };
