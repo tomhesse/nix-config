@@ -2,6 +2,7 @@
 {
   flake.modules.nixos.base = {
     imports = [
+      self.modules.nixos.cachix
       self.modules.nixos.catppuccin
       self.modules.nixos.codeberg
       self.modules.nixos.disko
