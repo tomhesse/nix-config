@@ -13,13 +13,6 @@ concurrency:
 permissions:
   contents: read
 
-env:
-  NIX_CONFIG: |
-    access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-    experimental-features = nix-command flakes
-    extra-substituters = https://noctalia.cachix.org https://sonora.cachix.org
-    extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4= sonora.cachix.org-1:qbPeDsvZPbwUWHpQS5Oe0bjz5oHAVscHem+MCzwrc9Q=
-
 jobs:
   lint:
     runs-on: ubuntu-latest
@@ -82,8 +75,24 @@ jobs:
 
       - uses: cachix/install-nix-action@v32
 
+      - uses: cachix/cachix-action@v18
+        with:
+          name: tomhesse
+          extraPullNames: noctalia,sonora
+          skipPush: true
+
       - name: Build ${{ matrix.name }}
-        run: nix build --no-link --print-build-logs '.#${{ matrix.attr }}'
+        run: nix build --print-build-logs --out-link result '.#${{ matrix.attr }}'
+
+      - name: Push to Cachix
+        env:
+          CACHIX_AUTH_TOKEN: ${{ secrets.CACHIX_AUTH_TOKEN }}
+        run: |
+          if [ -z "$CACHIX_AUTH_TOKEN" ]; then
+            echo "No CACHIX_AUTH_TOKEN, skipping the push"
+            exit 0
+          fi
+          nix run .#push-cache -- ./result
 
       - name: Show disk usage
         if: always()
