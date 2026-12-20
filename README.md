@@ -40,7 +40,7 @@ nix build .#installer-iso
    just disk-id <user@target>
    ```
 
-3. Create the host directory and disko configuration:
+3. Create the host and host-secrets directories, then the disko configuration:
 
    ```bash
    just init-host <hostname>
@@ -189,7 +189,7 @@ No host currently binds to it. It is kept for post-boot ZFS key delivery.
 ### Wi-Fi
 
 loki and tyr run NetworkManager. Shrimphouse is declared in
-`modules/networkmanager.nix` with its PSK from sops. Other networks are joined
+`modules/system/networking/networkmanager.nix` with its PSK from sops. Other networks are joined
 imperatively with `nmcli` (no sudo needed) and survive reboots, since
 `/etc/NetworkManager/system-connections` is persisted:
 
@@ -219,7 +219,7 @@ Setting up the peer:
 ```bash
 wg genkey | tee loki.key | wg pubkey   # public key goes to the gateway
 wg genpsk > loki.psk                   # preshared key goes to the gateway too
-sops modules/hosts/loki/secrets/nixos.yaml
+sops secrets/hosts/loki/nixos.yaml
 ```
 
 In the sops file, add both keys under `services.wireguard`:
