@@ -7,7 +7,7 @@
       host = "paperless.${domain}";
 
       paperlessSecret = {
-        sopsFile = ./hosts/${config.networking.hostName}/secrets/nixos.yaml;
+        sopsFile = config.sops.hostSecretsFile;
       };
     in
     {

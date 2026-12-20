@@ -89,8 +89,8 @@
             });
 
         sops.secrets = {
-          "services/restic/password".sopsFile = ./hosts/${hostname}/secrets/nixos.yaml;
-          "services/restic/offsite-password".sopsFile = ./hosts/${hostname}/secrets/nixos.yaml;
+          "services/restic/password".sopsFile = config.sops.hostSecretsFile;
+          "services/restic/offsite-password".sopsFile = config.sops.hostSecretsFile;
         };
       };
     };

@@ -17,7 +17,7 @@
       domain = "shrimphouse.xyz";
 
       hostSecret = {
-        sopsFile = ./hosts/${config.networking.hostName}/secrets/nixos.yaml;
+        sopsFile = config.sops.hostSecretsFile;
       };
 
       hostOf = subdomain: "${subdomain}.${config.nixflix.reverseProxy.domain}";

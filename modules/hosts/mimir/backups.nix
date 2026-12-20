@@ -342,6 +342,6 @@
         };
       };
 
-      sops.secrets."services/restic/offsite-password".sopsFile = ./secrets/nixos.yaml;
+      sops.secrets."services/restic/offsite-password".sopsFile = config.sops.hostSecretsFile;
     };
 }

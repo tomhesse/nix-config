@@ -56,6 +56,6 @@
         };
       };
 
-      sops.secrets.${passwordSecret}.sopsFile = ./secrets/nixos.yaml;
+      sops.secrets.${passwordSecret}.sopsFile = config.sops.hostSecretsFile;
     };
 }

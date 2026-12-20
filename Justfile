@@ -2,9 +2,9 @@
 disk-id target:
     ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no {{target}} -- ls /dev/disk/by-id/
 
-# Create host directory
+# Create the host and host-secrets directories
 init-host host:
-    mkdir -p modules/hosts/{{host}}
+    mkdir -p modules/hosts/{{host}} secrets/hosts/{{host}}
 
 # Generate SSH host key for a new host (pass "etc/ssh" for a persistent root)
 gen-host-key host dir="persistent/etc/ssh":
@@ -23,7 +23,7 @@ age-key host:
 
 # Re-encrypt all sops secrets after updating .sops.yaml
 sops-rekey:
-    find modules -path '*/secrets/*.yaml' -exec sops updatekeys {} \;
+    find secrets -name '*.yaml' -exec sops updatekeys {} \;
 
 # Deploy a host using nixos-anywhere, regenerating its facter report
 deploy host target: (_deploy host target "regenerate")

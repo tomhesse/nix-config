@@ -154,7 +154,7 @@
         sops.secrets =
           let
             lldapSecret = {
-              sopsFile = ./hosts/${config.networking.hostName}/secrets/nixos.yaml;
+              sopsFile = config.sops.hostSecretsFile;
               group = "lldap-secrets";
               mode = "0440";
               restartUnits = [ "lldap.service" ];
