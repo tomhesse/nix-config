@@ -13,31 +13,27 @@ concurrency:
 permissions:
   contents: read
 
+env:
+  NIX_CONFIG: |
+    access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+    experimental-features = nix-command flakes
+    extra-substituters = https://noctalia.cachix.org https://sonora.cachix.org
+    extra-trusted-public-keys = noctalia.cachix.org-1:pCOR47nnMEo5thcxNDtzWpOxNFQsBRglJzxWPp3dkU4= sonora.cachix.org-1:qbPeDsvZPbwUWHpQS5Oe0bjz5oHAVscHem+MCzwrc9Q=
+
 jobs:
-  check:
+  lint:
     runs-on: ubuntu-latest
 
     steps:
       - uses: actions/checkout@v7
 
       - uses: cachix/install-nix-action@v32
-        with:
-          extra_nix_config: |
-            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
-            experimental-features = nix-command flakes
 
       - name: Run the hooks and check for flake.nix drift
         run: |
           nix build --no-link --print-build-logs \
             .#checks.x86_64-linux.pre-commit \
             .#checks.x86_64-linux.check-flake-file
-
-      - name: Evaluate every configuration
-        run: |
-          nix eval --json .#nixosConfigurations --apply \
-            'cs: builtins.mapAttrs (_: c: c.config.system.build.toplevel.drvPath) cs'
-          nix eval --json .#homeConfigurations --apply \
-            'cs: builtins.mapAttrs (_: c: c.activationPackage.drvPath) cs'
 
       - name: Check that every container image tag exists
         run: |
@@ -51,3 +47,55 @@ jobs:
               echo ok
             done < /tmp/images.txt
           '
+
+  configurations:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.list.outputs.matrix }}
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: List the configurations to build
+        id: list
+        run: |
+          {
+            nix eval --json .#nixosConfigurations --apply \
+              'cs: map (n: { name = n; attr = "nixosConfigurations.${n}.config.system.build.toplevel"; }) (builtins.attrNames cs)'
+            nix eval --json .#homeConfigurations --apply \
+              'cs: map (n: { name = n; attr = "homeConfigurations.${n}.activationPackage"; }) (builtins.attrNames cs)'
+          } | jq -sc 'add' | sed 's/^/matrix=/' >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: configurations
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.configurations.outputs.matrix) }}
+    name: build (${{ matrix.name }})
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: cachix/install-nix-action@v32
+
+      - name: Build ${{ matrix.name }}
+        run: nix build --no-link --print-build-logs '.#${{ matrix.attr }}'
+
+      - name: Show disk usage
+        if: always()
+        run: df -h /
+
+  check:
+    needs: [lint, build]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Require every job to pass
+        run: |
+          [ "${{ needs.lint.result }}" = success ]
+          [ "${{ needs.build.result }}" = success ]
