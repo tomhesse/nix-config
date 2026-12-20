@@ -22,10 +22,10 @@
       programs.sonora = {
         enable = true;
         settings = {
-          discord_presence = true;
-          unscrobbled = [ "spotify" ];
-          skip_ai_music = true;
           appearance.theme = "catppuccin/${config.catppuccin.flavor}";
+          discord.presence = true;
+          playback.skip_ai_music = true;
+          scrobbling.skip_providers = [ "spotify" ];
         };
       };
 
