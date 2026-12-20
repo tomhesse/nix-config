@@ -4,12 +4,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-A NixOS + home-manager flake for four machines, built with the **dendritic pattern**:
+A NixOS + home-manager flake for five machines, built with the **dendritic pattern**:
 every file under `modules/` is a flake-parts module, auto-imported by `import-tree`.
 There is no central module list — adding a file to `modules/` is enough to load it.
 
-Hosts: `loki` (Framework 13 laptop), `tyr` (desktop), `installer` (ISO),
-`fenrir` (home-manager only, on Ubuntu/WSL).
+Hosts: `loki` (Framework 13 laptop), `tyr` (desktop), `mimir` (home server),
+`installer` (ISO), `fenrir` (home-manager only, on Ubuntu/WSL).
 
 ## Commands
 
@@ -21,7 +21,7 @@ nix fmt                             # nixfmt-tree only
 nix run .#write-flake               # regenerate flake.nix after changing any flake-file.inputs
 nix build .#checks.x86_64-linux.pre-commit .#checks.x86_64-linux.check-flake-file
 
-# Evaluate configurations without building them (what CI does)
+# Evaluate configurations without building them (a quick local check; CI builds them)
 nix eval --json .#nixosConfigurations --apply 'cs: builtins.mapAttrs (_: c: c.config.system.build.toplevel.drvPath) cs'
 nix eval --json .#homeConfigurations --apply 'cs: builtins.mapAttrs (_: c: c.activationPackage.drvPath) cs'
 
@@ -42,26 +42,43 @@ commands or a single-host build.
 
 ## Architecture
 
+### Layout
+
+`modules/` is grouped by area. The directories exist for people only: `import-tree`
+loads every file wherever it lives, and a module's name (`flake.modules.<class>.<name>`)
+does not depend on its path, so moving a file changes nothing that imports it.
+
+- `roles/` — the role import lists (see below)
+- `system/` — OS plumbing: `boot/`, `storage/`, `backups/`, `alerting/`, `networking/`,
+  `impermanence/`, `sops/`, plus nix, nixpkgs and other host-wide basics
+- `services/` — server applications (nginx, authelia, nixflix, immich, …)
+- `desktop/` — the graphical session (noctalia, umbriel, pipewire, xdg, …)
+- `apps/` — desktop applications, with `games/` and `music/`
+- `cli/` — shell tools, with `git/` and `shells/`
+- `theme/`, `users/`, `hosts/`, `flake/` — theming, user accounts, hosts, flake plumbing
+
+Encrypted secrets live outside `modules/`, in the root `secrets/` directory.
+
 ### Module classes
 
 Each file declares modules under `flake.modules.<class>.<name>`, where class is
 `nixos` or `homeManager`. They are consumed elsewhere as `self.modules.nixos.<name>` /
 `self.modules.homeManager.<name>`. A single file commonly defines both classes for the
-same concern (see `modules/sops/default.nix`, `modules/home-manager.nix`) — keep the
-NixOS and home-manager halves of a feature in one file.
+same concern (see `modules/system/sops/default.nix`, `modules/system/home-manager.nix`) —
+keep the NixOS and home-manager halves of a feature in one file.
 
 ### Module ownership
 
 The module is the unit of a **feature**, not of a program: configuration that exists
 because of a feature lives in that feature's module, even when it sets options owned by
 another program. `delta.nix` sets the pager for gh, gh-dash and lazygit;
-`modules/claude/default.nix` sets the VS Code extension and its settings. Ask "why does
-this line exist?", not "whose option is this?" — the test is whether the foreign lines
-should disappear when the module is deleted.
+`modules/apps/claude/default.nix` sets the VS Code extension and its settings. Ask "why
+does this line exist?", not "whose option is this?" — the test is whether the foreign
+lines should disappear when the module is deleted.
 
 Corollaries:
 
-- **The owner never mentions its guests.** `vscode.nix` knows nothing about Claude,
+- **The owner never mentions its guests.** `vscodium.nix` knows nothing about Claude,
   `git.nix` nothing about delta, `msmtp.nix` nothing about restic.
 - **A shared mechanism is used, it does not reach in.** `notify-failure`, `msmtp` and
   the unfree allowlist expose something others opt into
@@ -95,13 +112,13 @@ Modules compose into roles, which hosts import:
 
 ```
 base ← desktop ← (loki, tyr)
-base ← server
+base ← server  ← mimir
 base ← cli     ← fenrir (homeManager only)
 ```
 
-`modules/base.nix`, `desktop.nix`, `server.nix`, `cli.nix` are pure import lists.
-Put a new feature module in its own file, then add it to the right role — hosts should
-only import roles plus host-specific modules.
+`modules/roles/` holds `base.nix`, `desktop.nix`, `server.nix` and `cli.nix`, which are
+pure import lists. Put a new feature module in its own file, then add it to the right
+role — hosts should only import roles plus host-specific modules.
 
 ### Hosts
 
@@ -121,7 +138,7 @@ by the host as `self.diskoConfigurations.<host>`.
 
 `flake.nix` is **generated** — never edit it. Each module declares the inputs it needs
 inline via `flake-file.inputs.<name>`, colocated with the module that uses it (e.g.
-`modules/sops/default.nix` declares `sops-nix`). After changing those, run
+`modules/system/sops/default.nix` declares `sops-nix`). After changing those, run
 `nix run .#write-flake`; CI fails on drift via the `check-flake-file` check.
 
 `nixpkgs` is the `nixos-26.11` release.
@@ -130,27 +147,39 @@ inline via `flake-file.inputs.<name>`, colocated with the module that uses it (e
 
 There is no global `allowUnfree`. A module that needs an unfree package adds the
 package name to the flake-level `allowedUnfree` list at the top of its own file
-(`modules/vscode.nix`, `modules/steam.nix`); `modules/nixpkgs.nix` turns that list into
-`allowUnfreePredicate`.
+(`modules/apps/obsidian.nix`, `modules/apps/games/steam.nix`);
+`modules/system/nixpkgs.nix` turns that list into `allowUnfreePredicate`.
+
+### CI and binary cache
+
+CI (`.github/workflows/check.yml`) runs the hooks and the flake-file check, then builds
+every NixOS and home-manager configuration. Builds pull from and push to the public
+Cachix cache `tomhesse`, which every NixOS host also uses as a substituter
+(`modules/system/cachix.nix`).
+
+The push goes through the `push-cache` package, which leaves out every package in
+`allowedUnfree` and everything that depends on one: several of them may not be
+redistributed. A new unfree package is therefore excluded from the public cache just by
+being added to `allowedUnfree`.
 
 ### Secrets
 
 sops-nix with age keys derived from SSH host keys (`just age-key`), plus a GPG key for
 the human. Three scopes, each with its own rule in `.sops.yaml`:
 
-- `modules/sops/secrets/nixos.yaml` — shared across all hosts
-- `modules/sops/secrets/thesse.yaml` — shared user secrets (home-manager)
-- `modules/hosts/<host>/secrets/nixos.yaml` — host-specific
+- `secrets/nixos.yaml` — shared across all hosts
+- `secrets/thesse.yaml` — shared user secrets (home-manager)
+- `secrets/hosts/<host>/nixos.yaml` — host-specific
 
-Host-specific secrets are referenced with an explicit
-`sopsFile = ./hosts/${config.networking.hostName}/secrets/nixos.yaml` (see
-`modules/restic.nix`). After editing `.sops.yaml`, run `just sops-rekey`.
+Only `modules/system/sops/default.nix` knows these paths. Host-specific secrets are
+referenced with `sopsFile = config.sops.hostSecretsFile` (see
+`modules/system/backups/restic.nix`). After editing `.sops.yaml`, run `just sops-rekey`.
 
 ### Impermanence
 
 `loki` and `tyr` have an ephemeral btrfs root: the initrd rotates `@` into
-`@old_roots/<timestamp>` on every boot (`modules/impermanence/default.nix`), so anything
-not declared in `environment.persistence."/persistent"` or
+`@old_roots/<timestamp>` on every boot (`modules/system/impermanence/default.nix`), so
+anything not declared in `environment.persistence."/persistent"` or
 `home.persistence."/persistent"` is lost. A new module that stores state must declare its
 paths. Helpers on those hosts: `persist-cleanup --dry-run` (finds undeclared paths in the
 store) and `btrfs-diff`. A host with a persistent root does not import
@@ -160,10 +189,12 @@ store) and `btrfs-diff`. A host with a persistent root does not import
 
 - Shared cross-host settings (monitor layout, unfree lists, persistence) go through
   custom flake-level or NixOS options rather than being repeated — see
-  `modules/monitors.nix`, `modules/nixpkgs.nix`.
+  `modules/desktop/monitors.nix`, `modules/system/nixpkgs.nix`.
 - `.pre-commit-config.yaml` is a store symlink; change hooks in
   `modules/flake/git-hooks.nix`.
-- Claude Code's own settings for this machine are declared in `modules/claude/default.nix`
-  (home-manager), not in `.claude/settings.json`.
+- Claude Code's own settings for this machine are declared in
+  `modules/apps/claude/default.nix` (home-manager), not in `.claude/settings.json`.
 - Commits are conventional with a module-name scope: `feat(claude): …`,
-  `fix(networkmanager): …`, `chore(restic): …`. Scope matches the module file name.
+  `fix(networkmanager): …`, `chore(restic): …`. Scope matches the module file name
+  (the directory name for a `default.nix`, the host name for files under `hosts/`),
+  never the directory it sits in.
