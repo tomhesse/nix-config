@@ -40,7 +40,7 @@
         };
 
         sops.secrets."services/msmtp/password" = {
-          sopsFile = ./hosts/${config.networking.hostName}/secrets/nixos.yaml;
+          sopsFile = config.sops.hostSecretsFile;
         };
       };
     };

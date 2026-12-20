@@ -6,7 +6,7 @@ keys:
   - &tyr age16qpsxrlwttw7l3nhs3vdcvasun3xj2w43xhn9jxx0nmn2cfg6yds285rwn
 
 creation_rules:
-  - path_regex: modules/sops/secrets/nixos\.yaml$
+  - path_regex: secrets/nixos\.yaml$
     key_groups:
       - pgp:
           - *thesse_gpg
@@ -15,35 +15,35 @@ creation_rules:
           - *mimir
           - *tyr
 
-  - path_regex: modules/sops/secrets/thesse\.yaml$
+  - path_regex: secrets/thesse\.yaml$
     key_groups:
       - pgp:
           - *thesse_gpg
         age:
           - *thesse_age
 
-  - path_regex: modules/hosts/loki/secrets/nixos\.yaml$
+  - path_regex: secrets/hosts/loki/nixos\.yaml$
     key_groups:
       - pgp:
           - *thesse_gpg
         age:
           - *loki
 
-  - path_regex: modules/hosts/mimir/secrets/nixos\.yaml$
+  - path_regex: secrets/hosts/mimir/nixos\.yaml$
     key_groups:
       - pgp:
           - *thesse_gpg
         age:
           - *mimir
 
-  - path_regex: modules/hosts/tyr/secrets/nixos\.yaml$
+  - path_regex: secrets/hosts/tyr/nixos\.yaml$
     key_groups:
       - pgp:
           - *thesse_gpg
         age:
           - *tyr
 
-  - path_regex: modules/hosts/.+/secrets/thesse\.yaml$
+  - path_regex: secrets/hosts/.+/thesse\.yaml$
     key_groups:
       - pgp:
           - *thesse_gpg

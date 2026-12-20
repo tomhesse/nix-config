@@ -3,8 +3,8 @@
     { config, ... }:
     {
       sops.secrets = {
-        "services/wireguard/shrimphouse-vpn-01".sopsFile = ./secrets/nixos.yaml;
-        "services/wireguard/shrimphouse-vpn-01-psk".sopsFile = ./secrets/nixos.yaml;
+        "services/wireguard/shrimphouse-vpn-01".sopsFile = config.sops.hostSecretsFile;
+        "services/wireguard/shrimphouse-vpn-01-psk".sopsFile = config.sops.hostSecretsFile;
       };
 
       sops.templates.networkmanager.content = ''
