@@ -40,7 +40,7 @@
     },
     {
       "matchManagers": ["custom.regex"],
-      "semanticCommitScope": "{{{replace '\\.nix$' '' (replace '^modules/' '' packageFile)}}}"
+      "semanticCommitScope": "{{{replace '^(?:.*/)?([^/]+)\\.nix$' '$1' (replace '^(?:.*/)?([^/]+)/default\\.nix$' '$1' (replace '^modules/hosts/([^/]+)/.*$' '$1' packageFile))}}}"
     },
     {
       "matchPackageNames": ["docker.io/traefik"],
