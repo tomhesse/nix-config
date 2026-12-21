@@ -28,19 +28,6 @@ jobs:
             .#checks.x86_64-linux.pre-commit \
             .#checks.x86_64-linux.check-flake-file
 
-      - name: Check that every container image tag exists
-        run: |
-          grep -rhoP '"\K[a-z0-9-]+(?:\.[a-z0-9-]+)+/[a-zA-Z0-9._/-]+:[a-zA-Z0-9._-]+(?=")' \
-            --include='*.nix' modules/ | sort -u > /tmp/images.txt
-          nix shell nixpkgs#skopeo -c bash -c '
-            set -e
-            while read -r image; do
-              printf "%-55s " "$image"
-              skopeo inspect --retry-times 3 --raw "docker://$image" > /dev/null
-              echo ok
-            done < /tmp/images.txt
-          '
-
   configurations:
     runs-on: ubuntu-latest
     outputs:

@@ -3,7 +3,7 @@
   "extends": ["config:recommended"],
   "timezone": "Europe/Berlin",
   "assignees": ["tomhesse"],
-  "enabledManagers": ["nix", "github-actions", "custom.regex"],
+  "enabledManagers": ["nix", "github-actions"],
   "prHourlyLimit": 5,
   "nix": {
     "enabled": true
@@ -15,17 +15,6 @@
     "semanticCommitScope": "flake",
     "automerge": true
   },
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^modules/.*\\.nix$/"],
-      "matchStrings": [
-        "\"(?<depName>[a-z0-9-]+(?:\\.[a-z0-9-]+)+/[a-zA-Z0-9._/-]+):(?<currentValue>[a-zA-Z0-9._-]+)\""
-      ],
-      "datasourceTemplate": "docker",
-      "versioningTemplate": "docker"
-    }
-  ],
   "packageRules": [
     {
       "matchUpdateTypes": ["lockFileMaintenance"],
@@ -37,30 +26,6 @@
       "schedule": ["before 6am on sunday"],
       "semanticCommitType": "ci",
       "semanticCommitScope": null
-    },
-    {
-      "matchManagers": ["custom.regex"],
-      "semanticCommitScope": "{{{replace '^(?:.*/)?([^/]+)\\.nix$' '$1' (replace '^(?:.*/)?([^/]+)/default\\.nix$' '$1' (replace '^modules/hosts/([^/]+)/.*$' '$1' packageFile))}}}"
-    },
-    {
-      "matchPackageNames": ["docker.io/traefik"],
-      "sourceUrl": "https://github.com/traefik/traefik"
-    },
-    {
-      "matchPackageNames": ["docker.io/apache/tika"],
-      "allowedVersions": "<4",
-      "changelogUrl": "https://github.com/apache/tika/blob/{{{replace '\\.\\d+$' '' newVersion}}}/CHANGES.txt",
-      "prBodyNotes": [
-        "Image changelog (base image, bundled tools, rebuild revisions): [apache/tika-docker CHANGES.md](https://github.com/apache/tika-docker/blob/main/CHANGES.md)"
-      ]
-    },
-    {
-      "matchPackageNames": ["docker.io/gotenberg/gotenberg"],
-      "allowedVersions": "<9"
-    },
-    {
-      "matchPackageNames": ["lscr.io/linuxserver/**"],
-      "versioning": "regex:^v?(?<major>\\d+)\\.(?<minor>\\d+)\\.(?<patch>\\d+)(\\.(?<build>\\d+))?-ls(?<revision>\\d+)$"
     }
   ],
   "semanticCommits": "enabled"
