@@ -7,6 +7,8 @@
       self.modules.nixos.msmtp
       self.modules.nixos.networkd
     ];
+
+    home-manager.sharedModules = [ self.modules.homeManager.server ];
   };
 
   flake.modules.homeManager.server = {

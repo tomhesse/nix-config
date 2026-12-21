@@ -23,6 +23,8 @@
         openssh.authorizedKeys.keyFiles = [ ./ssh.pub ];
       };
 
+      home-manager.users.thesse = { };
+
       systemd.tmpfiles.rules = lib.mkIf config.services.accounts-daemon.enable [
         "d /var/lib/AccountsService/users 0700 root root -"
         "f+ /var/lib/AccountsService/users/thesse 0600 root root - [User]\\nIcon=${./avatar.jpg}\\n"
