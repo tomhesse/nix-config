@@ -3,7 +3,7 @@
   allowedUnfree = [ "unrar" ];
 
   flake-file.inputs.nixflix = {
-    url = "github:kiriwalawren/nixflix/v7.0.0";
+    url = "github:kiriwalawren/nixflix/v7.1.0";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -218,6 +218,11 @@
       sender = name: "${name}@${config.msmtp.senderDomain}";
 
       quietEvents = {
+        prowlarr = [
+          "onGrab"
+          "onApplicationUpdate"
+        ];
+
         radarr = [
           "onGrab"
           "onDownload"
@@ -252,7 +257,6 @@
 
           onHealthIssue = true;
           onHealthRestored = true;
-          onManualInteractionRequired = true;
         }
         // lib.genAttrs quietEvents.${lib.removeSuffix "-anime" name} (_: false);
     in
@@ -526,14 +530,21 @@
           subdomain = "requests";
 
           settings = {
-            users.localLogin = false;
+            users = {
+              localLogin = false;
+              syncJellyfinAdmins = true;
+            };
             network.trustProxy = true;
+            metadata = {
+              tv = "tvdb";
+              anime = "tvdb";
+            };
           };
         };
 
         notif.email =
           smtp
-          // lib.genAttrs (lib.attrNames oidcApps) arrEmail
+          // lib.genAttrs ([ "prowlarr" ] ++ lib.attrNames oidcApps) arrEmail
           // {
             to = [ config.msmtp.adminAddress ];
 
@@ -651,6 +662,7 @@
           "services/navidrome/lastfm-api-secret"
           "services/navidrome/password-encryption-key"
           "services/prowlarr/api-key"
+          "services/prowlarr/smtp-password"
           "services/sabnzbd/api-key"
           "services/sabnzbd/nzb-key"
           "services/sabnzbd/smtp-password"
