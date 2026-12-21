@@ -33,6 +33,10 @@
     impermanence.url = "github:nix-community/impermanence";
     import-tree.url = "github:denful/import-tree";
     luciole.url = "github:noctalia-dev/luciole/cachix";
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nixflix = {
       url = "github:kiriwalawren/nixflix/v7.1.0";
       inputs.nixpkgs.follows = "nixpkgs";
