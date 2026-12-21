@@ -23,10 +23,6 @@
 
       users.users.thesse.shell = lib.mkForce pkgs.bash;
 
-      home-manager.users.thesse.imports = [
-        self.modules.homeManager.server
-      ];
-
       hardware.facter.reportPath = ./facter.json;
 
       networking.hostName = "mimir";

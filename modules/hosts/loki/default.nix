@@ -12,10 +12,6 @@
       self.modules.nixos.user-thesse
     ];
 
-    home-manager.users.thesse.imports = [
-      self.modules.homeManager.desktop
-    ];
-
     hardware.facter.reportPath = ./facter.json;
 
     time.timeZone = "Europe/Berlin";
