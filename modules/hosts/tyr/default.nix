@@ -17,7 +17,6 @@
 
     home-manager.users.thesse.imports = [
       self.modules.homeManager.beets
-      self.modules.homeManager.desktop
       self.modules.homeManager.osu
       self.modules.homeManager.prismlauncher
       self.modules.homeManager.whipper
