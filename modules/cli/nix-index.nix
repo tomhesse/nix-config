@@ -5,9 +5,15 @@
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
-  flake.modules.homeManager.nix-index = {
-    imports = [ inputs.nix-index-database.homeModules.nix-index ];
+  flake.modules.homeManager.nix-index =
+    { config, ... }:
+    {
+      imports = [ inputs.nix-index-database.homeModules.nix-index ];
 
-    programs.nix-index-database.comma.enable = true;
-  };
+      programs.nix-index-database.comma.enable = true;
+
+      home.persistence."/persistent".directories = [
+        "${config.xdg.relativeStateHome}/comma"
+      ];
+    };
 }
