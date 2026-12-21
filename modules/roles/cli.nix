@@ -9,6 +9,7 @@
       self.modules.homeManager.gh-dash
       self.modules.homeManager.git
       self.modules.homeManager.lazygit
+      self.modules.homeManager.nix-index
       self.modules.homeManager.starship
       self.modules.homeManager.yazi
       self.modules.homeManager.zoxide
