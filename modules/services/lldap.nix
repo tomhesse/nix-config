@@ -146,9 +146,6 @@ in
         };
 
         services.nginx.virtualHosts."users.${domain}" = {
-          useACMEHost = domain;
-          forceSSL = true;
-
           locations."/".proxyPass = url;
         };
 
