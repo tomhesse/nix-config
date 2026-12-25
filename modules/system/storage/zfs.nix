@@ -1,7 +1,10 @@
-{ self, ... }:
+{ config, self, ... }:
+let
+  inherit (config.homelab) adminAddress mail;
+in
 {
   flake.modules.nixos.zfs =
-    { config, pkgs, ... }:
+    { pkgs, ... }:
     {
       imports = [ self.modules.nixos.msmtp ];
 
@@ -16,9 +19,9 @@
       services.zfs.zed = {
         enableMail = false;
         settings = {
-          ZED_EMAIL_ADDR = [ config.msmtp.adminAddress ];
+          ZED_EMAIL_ADDR = [ adminAddress ];
           ZED_EMAIL_PROG = "${pkgs.msmtp}/bin/msmtp";
-          ZED_EMAIL_OPTS = "@ADDRESS@ --set-from-header=auto -f zed@${config.msmtp.senderDomain}";
+          ZED_EMAIL_OPTS = "@ADDRESS@ --set-from-header=auto -f zed@${mail.senderDomain}";
         };
       };
     };

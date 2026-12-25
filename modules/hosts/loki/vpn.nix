@@ -1,3 +1,7 @@
+{ config, ... }:
+let
+  inherit (config.homelab) domain;
+in
 {
   configurations.nixos.loki.module =
     { config, ... }:
@@ -21,7 +25,7 @@
         };
         wireguard.private-key = "$WG_PRIVATE_KEY";
         "wireguard-peer.a1xOn1vRabwYWJyxoBIt9kmJ9uASUyHOKp4K3H9xGw4=" = {
-          endpoint = "vpn.shrimphouse.xyz:51820";
+          endpoint = "vpn.${domain}:51820";
           allowed-ips = "10.0.20.0/24;10.0.200.1/32;";
           preshared-key = "$WG_PRESHARED_KEY";
           preshared-key-flags = 0;
@@ -30,7 +34,7 @@
           method = "manual";
           address1 = "10.0.200.4/32";
           dns = "10.0.200.1;";
-          dns-search = "shrimphouse.xyz;";
+          dns-search = "${domain};";
         };
         ipv6.method = "disabled";
       };

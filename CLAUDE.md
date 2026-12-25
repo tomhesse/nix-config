@@ -80,10 +80,9 @@ Corollaries:
 
 - **The owner never mentions its guests.** `vscodium.nix` knows nothing about Claude,
   `git.nix` nothing about delta, `msmtp.nix` nothing about restic.
-- **A shared mechanism is used, it does not reach in.** `notify-failure`, `msmtp` and
-  the unfree allowlist expose something others opt into
-  (`onFailure = [ "notify-failure@%N.service" ]`, `config.msmtp.adminAddress`,
-  `allowedUnfree = [ "steam" ]`). The mechanism never lists its users, so it has to
+- **A shared mechanism is used, it does not reach in.** `notify-failure` and the unfree
+  allowlist expose something others opt into
+  (`onFailure = [ "notify-failure@%N.service" ]`, `allowedUnfree = [ "steam" ]`). The mechanism never lists its users, so it has to
   expose a mergeable option or attribute. Ask who decides: delta decides gh's pager;
   restic decides it wants alerts.
 - **Host files stay thin.** A host sets what is specific to the machine (hostname,
@@ -196,6 +195,9 @@ store) and `btrfs-diff`. A host with a persistent root does not import
 - Shared cross-host settings (monitor layout, unfree lists, persistence) go through
   custom flake-level or NixOS options rather than being repeated — see
   `modules/desktop/monitors.nix`, `modules/system/nixpkgs.nix`.
+- Site facts (domain, admin address, mail relay) live in the flake-level
+  `homelab` option (`modules/system/homelab.nix`) and are read from the outer flake-parts
+  `config`, never written out again. It holds facts only, no service wiring.
 - `.pre-commit-config.yaml` is a store symlink; change hooks in
   `modules/flake/git-hooks.nix`.
 - Claude Code's own settings for this machine are declared in

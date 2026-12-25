@@ -1,4 +1,12 @@
-{ inputs, self, ... }:
+{
+  config,
+  inputs,
+  self,
+  ...
+}:
+let
+  inherit (config.homelab) adminAddress domain mail;
+in
 {
   allowedUnfree = [ "unrar" ];
 
@@ -14,8 +22,6 @@
       ...
     }:
     let
-      domain = "shrimphouse.xyz";
-
       hostSecret = {
         sopsFile = config.sops.hostSecretsFile;
       };
@@ -210,12 +216,11 @@
       };
 
       smtp = {
-        server = "smtp.tem.scaleway.com";
-        port = 465;
-        username = "608deeb4-b226-44f7-bb38-4354d8029c7e";
+        server = mail.relay.host;
+        inherit (mail.relay) port username;
       };
 
-      sender = name: "${name}@${config.msmtp.senderDomain}";
+      sender = name: "${name}@${mail.senderDomain}";
 
       quietEvents = {
         prowlarr = [
@@ -546,7 +551,7 @@
           smtp
           // lib.genAttrs ([ "prowlarr" ] ++ lib.attrNames oidcApps) arrEmail
           // {
-            to = [ config.msmtp.adminAddress ];
+            to = [ adminAddress ];
 
             seerr = {
               enable = true;
@@ -588,7 +593,7 @@
               email_account = smtp.username;
               email_pwd._secret = serviceSecret "sabnzbd/smtp-password";
               email_from = sender "sabnzbd";
-              email_to = config.msmtp.adminAddress;
+              email_to = adminAddress;
               email_endjob = "on error";
               email_full = true;
             };
