@@ -28,10 +28,12 @@ storagebox-copy-id host:
     config=".#nixosConfigurations.{{host}}.config"
     user=$(nix eval --raw "$config.restic.hetzner.user")
     box="$user.your-storagebox.de"
-    known=$(mktemp)
-    trap 'rm -f "$known"' EXIT
-    printf '[%s]:23 %s\n' "$box" "$(nix eval --raw "$config.programs.ssh.knownHosts.\"[$box]:23\".publicKey")" > "$known"
-    ssh-copy-id -f -s -p 23 -o UserKnownHostsFile="$known" -i modules/hosts/{{host}}/ssh_host_ed25519_key.pub "$user@$box"
+    scratch=$(mktemp -d)
+    trap 'rm -rf "$scratch"' EXIT
+    mkdir "$scratch/.ssh"
+    printf '[%s]:23 %s\n' "$box" "$(nix eval --raw "$config.programs.ssh.knownHosts.\"[$box]:23\".publicKey")" > "$scratch/known_hosts"
+    HOME="$scratch" ssh-copy-id -f -s -p 23 -o UserKnownHostsFile="$scratch/known_hosts" \
+        -i "$PWD/modules/hosts/{{host}}/ssh_host_ed25519_key.pub" "$user@$box"
 
 # Re-encrypt all sops secrets after updating .sops.yaml
 sops-rekey:
