@@ -7,7 +7,7 @@
       self.modules.nixos.framework-13-7040-amd
       self.modules.nixos.impermanence
       self.modules.nixos.nfs-client
-      self.modules.nixos.restic
+      self.modules.nixos.restic-persistent
       self.modules.nixos.secure-boot
       self.modules.nixos.user-thesse
     ];

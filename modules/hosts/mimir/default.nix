@@ -15,6 +15,7 @@
         self.modules.nixos.nixflix
         self.modules.nixos.nginx
         self.modules.nixos.paperless
+        self.modules.nixos.restic-offsite
         self.modules.nixos.server
         self.modules.nixos.smartd
         self.modules.nixos.user-thesse
