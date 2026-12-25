@@ -87,14 +87,15 @@ Corollaries:
   expose a mergeable option or attribute. Ask who decides: delta decides gh's pager;
   restic decides it wants alerts.
 - **Host files stay thin.** A host sets what is specific to the machine (hostname,
-  monitors, disks, which offsite account). Wiring that holds for every host running a
-  feature belongs in the feature.
+  monitors, disks, what it backs up and where). Wiring that holds for every host running a
+  feature belongs in the feature. Backup targets count as host data: a host declares its
+  `restic.<location>.repos` even where another host declares the same ones.
 - **Reading is fine.** Reading another module's config is not a violation; only setting
   its options for reasons it does not own.
 
 ### Dependency imports
 
-A module imports what it references by name and cannot run without: `restic-offsite`, `sanoid`,
+A module imports what it references by name and cannot run without: `restic`, `sanoid`,
 `syncoid` and `auto-upgrade` import `self.modules.nixos.notify-failure`, which in turn
 imports `nixos.msmtp`; `zfs` and `smartd` import `nixos.msmtp` for their own alerts;
 `vscodium` imports `homeManager.gnome-keyring`. Settings merged into another module's

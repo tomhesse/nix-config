@@ -1,37 +1,6 @@
-{ self, lib, ... }:
-let
-  keepLong = [
-    "--keep-daily 7"
-    "--keep-weekly 4"
-    "--keep-monthly 12"
-    "--keep-yearly 2"
-  ];
-
-  timer = at: {
-    OnCalendar = at;
-    Persistent = true;
-    RandomizedDelaySec = "1h";
-  };
-
-  hostKeyOf = config: (builtins.head config.services.openssh.hostKeys).path;
-
-  offsiteJob =
-    config: name:
-    let
-      inherit (config.restic.offsite) user;
-      target = "${user}@${user}.your-storagebox.de";
-    in
-    {
-      repository = "sftp:${target}:${name}";
-      passwordFile = config.sops.secrets."services/restic/offsite-password".path;
-      initialize = true;
-      runCheck = true;
-
-      extraOptions = [ "sftp.command='ssh ${target} -i ${hostKeyOf config} -p 23 -s sftp'" ];
-    };
-in
+{ self, ... }:
 {
-  flake.modules.nixos.restic-offsite =
+  flake.modules.nixos.restic =
     {
       config,
       lib,
@@ -41,7 +10,27 @@ in
     let
       inherit (lib) mkOption types;
 
-      cfg = config.restic.offsite;
+      cfg = config.restic;
+
+      hostKey = (builtins.head config.services.openssh.hostKeys).path;
+
+      storageBox = "${cfg.hetzner.user}.your-storagebox.de";
+
+      locations = {
+        hetzner = rec {
+          login = "${cfg.hetzner.user}@${storageBox}";
+          sshCommand = "ssh ${login} -i ${hostKey} -p 23 -s sftp";
+          passwordSecret = "services/restic/offsite-password";
+          runCheck = true;
+        };
+
+        mimir = rec {
+          login = "restic-${config.networking.hostName}@mimir.shrimphouse.xyz";
+          sshCommand = "ssh ${login} -i ${hostKey} -s sftp";
+          passwordSecret = "services/restic/password";
+          runCheck = false;
+        };
+      };
 
       mountpointOf =
         dataset:
@@ -52,63 +41,20 @@ in
         in
         if spec.options.mountpoint or null == "legacy" then spec.mountpoint else spec.options.mountpoint;
 
-      snapshotted = lib.filterAttrs (_: repo: repo.dataset != null) cfg.repos;
-
-      verified = lib.filterAttrs (_: repo: repo.sanity != null) cfg.repos;
-
-      base = repo: lib.removeSuffix "/" repo.mountpoint;
-
-      inSnapshot =
-        repo: path:
-        if repo.dataset == null then
-          path
-        else
-          "${base repo}/.zfs/snapshot/restic${lib.removePrefix (base repo) path}";
-
-      repoJob =
-        name: repo:
-        offsiteJob config name
-        // {
-          paths = map (inSnapshot repo) repo.paths;
-          exclude = map (inSnapshot repo) repo.exclude;
-          inherit (repo) pruneOpts;
-          timerConfig = timer repo.at;
-        }
-        // lib.optionalAttrs (repo.dataset != null) {
-          backupPrepareCommand = ''
-            zfs destroy ${repo.dataset}@restic 2>/dev/null || true
-            zfs snapshot ${repo.dataset}@restic
-          '';
-
-          backupCleanupCommand = "zfs destroy ${repo.dataset}@restic";
-        };
-
-      retry = {
-        onFailure = [ "notify-failure@%N.service" ];
-        startLimitBurst = 3;
-        startLimitIntervalSec = 12 * 60 * 60;
-        serviceConfig = {
-          Restart = "on-failure";
-          RestartMode = "direct";
-          RestartSec = "5min";
-        };
-      };
-    in
-    {
-      imports = [ self.modules.nixos.notify-failure ];
-
-      options.restic.offsite = {
-        user = mkOption {
-          type = types.str;
-          description = "Hetzner Storage Box sub-account holding this host's offsite repositories.";
-        };
-
-        repos = mkOption {
+      reposOption =
+        { location, pruneOpts }:
+        mkOption {
           type = types.attrsOf (
             types.submodule (
-              { config, ... }:
+              { name, config, ... }:
               {
                 options = {
+                  path = mkOption {
+                    type = types.str;
+                    default = name;
+                    description = "Repository path on the ${location} server, relative to the login directory unless absolute.";
+                  };
+
                   dataset = mkOption {
                     type = types.nullOr types.str;
                     default = null;
@@ -144,7 +90,7 @@ in
 
                   pruneOpts = mkOption {
                     type = types.listOf types.str;
-                    default = keepLong;
+                    default = pruneOpts;
                     description = "Retention passed to restic forget.";
                   };
 
@@ -172,7 +118,99 @@ in
             )
           );
           default = { };
-          description = "Offsite repositories keyed by name, each backed up by restic-backups-offsite-<name>.";
+          description = "Repositories on ${location} keyed by name, each backed up by restic-backups-${location}-<name>.";
+        };
+
+      repos = lib.concatMapAttrs (
+        location: _: lib.mapAttrs' (name: lib.nameValuePair "${location}-${name}") cfg.${location}.repos
+      ) locations;
+
+      usedLocations = lib.filterAttrs (location: _: cfg.${location}.repos != { }) locations;
+
+      snapshotted = lib.filterAttrs (_: repo: repo.dataset != null) repos;
+
+      verified = lib.filterAttrs (_: repo: repo.sanity != null) repos;
+
+      base = repo: lib.removeSuffix "/" repo.mountpoint;
+
+      inSnapshot =
+        repo: path:
+        if repo.dataset == null then
+          path
+        else
+          "${base repo}/.zfs/snapshot/restic${lib.removePrefix (base repo) path}";
+
+      job =
+        location: repo:
+        let
+          inherit (locations.${location}) login sshCommand passwordSecret;
+        in
+        {
+          repository = "sftp:${login}:${repo.path}";
+          passwordFile = config.sops.secrets.${passwordSecret}.path;
+          initialize = true;
+          inherit (locations.${location}) runCheck;
+
+          extraOptions = [ "sftp.command='${sshCommand}'" ];
+
+          paths = map (inSnapshot repo) repo.paths;
+          exclude = map (inSnapshot repo) repo.exclude;
+          inherit (repo) pruneOpts;
+
+          timerConfig = {
+            OnCalendar = repo.at;
+            Persistent = true;
+            RandomizedDelaySec = "1h";
+          };
+        }
+        // lib.optionalAttrs (repo.dataset != null) {
+          backupPrepareCommand = ''
+            zfs destroy ${repo.dataset}@restic 2>/dev/null || true
+            zfs snapshot ${repo.dataset}@restic
+          '';
+
+          backupCleanupCommand = "zfs destroy ${repo.dataset}@restic";
+        };
+
+      retry = {
+        onFailure = [ "notify-failure@%N.service" ];
+        startLimitBurst = 3;
+        startLimitIntervalSec = 12 * 60 * 60;
+        serviceConfig = {
+          Restart = "on-failure";
+          RestartMode = "direct";
+          RestartSec = "5min";
+        };
+      };
+    in
+    {
+      imports = [ self.modules.nixos.notify-failure ];
+
+      options.restic = {
+        hetzner = {
+          user = mkOption {
+            type = types.str;
+            description = "Hetzner Storage Box sub-account holding this host's repositories.";
+          };
+
+          repos = reposOption {
+            location = "hetzner";
+            pruneOpts = [
+              "--keep-daily 7"
+              "--keep-weekly 4"
+              "--keep-monthly 12"
+              "--keep-yearly 2"
+            ];
+          };
+        };
+
+        mimir.repos = reposOption {
+          location = "mimir";
+          pruneOpts = [
+            "--keep-daily 7"
+            "--keep-weekly 4"
+            "--keep-monthly 6"
+          ];
         };
       };
 
@@ -182,17 +220,22 @@ in
             name: repo:
             map (path: {
               assertion = lib.hasPrefix (base repo) path;
-              message = "restic.offsite.repos.${name}: ${path} is outside ${repo.dataset} (${repo.mountpoint}).";
+              message = "restic repository ${name}: ${path} is outside ${repo.dataset} (${repo.mountpoint}).";
             }) (repo.paths ++ repo.exclude)
           ) snapshotted
         );
 
-        programs.ssh.knownHosts."[${cfg.user}.your-storagebox.de]:23".publicKey =
-          "ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEA5EB5p/5Hp3hGW1oHok+PIOH9Pbn7cnUiGmUEBrCVjnAw+HrKyN8bYVV0dIGllswYXwkG/+bgiBlE6IVIBAq+JwVWu1Sss3KarHY3OvFJUXZoZyRRg/Gc/+LRCE7lyKpwWQ70dbelGRyyJFH36eNv6ySXoUYtGkwlU5IVaHPApOxe4LHPZa/qhSRbPo2hwoh0orCtgejRebNtW5nlx00DNFgsvn8Svz2cIYLxsPVzKgUxs8Zxsxgn+Q/UvR7uq4AbAhyBMLxv7DjJ1pc7PJocuTno2Rw9uMZi1gkjbnmiOh6TTXIEWbnroyIhwc8555uto9melEUmWNQ+C+PwAK+MPw==";
+        programs.ssh.knownHosts = lib.mkIf (usedLocations ? hetzner) {
+          "[${storageBox}]:23".publicKey =
+            "ssh-rsa AAAAB3NzaC1yc2EAAAABIwAAAQEA5EB5p/5Hp3hGW1oHok+PIOH9Pbn7cnUiGmUEBrCVjnAw+HrKyN8bYVV0dIGllswYXwkG/+bgiBlE6IVIBAq+JwVWu1Sss3KarHY3OvFJUXZoZyRRg/Gc/+LRCE7lyKpwWQ70dbelGRyyJFH36eNv6ySXoUYtGkwlU5IVaHPApOxe4LHPZa/qhSRbPo2hwoh0orCtgejRebNtW5nlx00DNFgsvn8Svz2cIYLxsPVzKgUxs8Zxsxgn+Q/UvR7uq4AbAhyBMLxv7DjJ1pc7PJocuTno2Rw9uMZi1gkjbnmiOh6TTXIEWbnroyIhwc8555uto9melEUmWNQ+C+PwAK+MPw==";
+        };
 
-        services.restic.backups = lib.mapAttrs' (
-          name: repo: lib.nameValuePair "offsite-${name}" (repoJob name repo)
-        ) cfg.repos;
+        services.restic.backups = lib.concatMapAttrs (
+          location: _:
+          lib.mapAttrs' (
+            name: repo: lib.nameValuePair "${location}-${name}" (job location repo)
+          ) cfg.${location}.repos
+        ) locations;
 
         systemd.timers = lib.mkIf (verified != { }) {
           restic-check.timerConfig = {
@@ -212,12 +255,12 @@ in
           ) config.services.restic.backups)
 
           (lib.mapAttrs' (
-            name: _: lib.nameValuePair "restic-backups-offsite-${name}" { path = [ config.boot.zfs.package ]; }
+            name: _: lib.nameValuePair "restic-backups-${name}" { path = [ config.boot.zfs.package ]; }
           ) snapshotted)
 
           (lib.mkIf (verified != { }) {
             restic-check = {
-              description = "Verify a rotating subset of the offsite repository data";
+              description = "Verify a rotating subset of the checked repositories' data";
               startAt = "*-*-01 12:00";
               onFailure = [ "notify-failure@%N.service" ];
 
@@ -227,13 +270,13 @@ in
                 subset="$(date +%-m)/12"
 
                 for repo in ${lib.concatStringsSep " " (lib.attrNames verified)}; do
-                  /run/current-system/sw/bin/restic-offsite-"$repo" check --read-data-subset="$subset"
+                  /run/current-system/sw/bin/restic-"$repo" check --read-data-subset="$subset"
                 done
               '';
             };
 
             restic-sanity = {
-              description = "Assert the offsite repositories still hold real data";
+              description = "Assert the checked repositories still hold real data";
               startAt = "09:00";
               onFailure = [ "notify-failure@%N.service" ];
               path = [ pkgs.jq ];
@@ -247,7 +290,7 @@ in
                   repo="$1"
                   min_size="$2"
                   max_age="$3"
-                  restic="/run/current-system/sw/bin/restic-offsite-$repo"
+                  restic="/run/current-system/sw/bin/restic-$repo"
 
                   time=$("$restic" snapshots latest --json | jq -r '.[0].time // empty') || time=""
                   if [ -z "$time" ]; then
@@ -281,46 +324,9 @@ in
           })
         ];
 
-        sops.secrets."services/restic/offsite-password".sopsFile = config.sops.hostSecretsFile;
+        sops.secrets = lib.mapAttrs' (
+          _: location: lib.nameValuePair location.passwordSecret { sopsFile = config.sops.hostSecretsFile; }
+        ) usedLocations;
       };
-    };
-
-  flake.modules.nixos.restic-persistent =
-    { config, ... }:
-    let
-      hostname = config.networking.hostName;
-    in
-    {
-      imports = [ self.modules.nixos.restic-offsite ];
-
-      services.restic.backups = {
-        persistent = {
-          repository = "sftp:restic-${hostname}@mimir.shrimphouse.xyz:/srv/backups/restic/${hostname}";
-          passwordFile = config.sops.secrets."services/restic/password".path;
-          initialize = true;
-
-          paths = [ "/persistent" ];
-
-          extraOptions = [
-            "sftp.command='ssh restic-${hostname}@mimir.shrimphouse.xyz -i ${hostKeyOf config} -s sftp'"
-          ];
-
-          pruneOpts = [
-            "--keep-daily 7"
-            "--keep-weekly 4"
-            "--keep-monthly 6"
-          ];
-
-          timerConfig = timer "daily";
-        };
-
-        offsite = offsiteJob config "persistent" // {
-          inherit (config.services.restic.backups.persistent) paths exclude;
-          pruneOpts = keepLong;
-          timerConfig = timer (lib.mkDefault "21:00");
-        };
-      };
-
-      sops.secrets."services/restic/password".sopsFile = config.sops.hostSecretsFile;
     };
 }

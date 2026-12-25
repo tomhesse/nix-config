@@ -1,3 +1,4 @@
+{ self, ... }:
 {
   configurations.nixos.mimir.module =
     { config, ... }:
@@ -13,7 +14,9 @@
       gib = 1024 * mib;
     in
     {
-      restic.offsite = {
+      imports = [ self.modules.nixos.restic ];
+
+      restic.hetzner = {
         user = "u591202-sub1";
 
         repos = {
@@ -112,7 +115,7 @@
         };
       };
 
-      services.restic.backups.offsite-documents.backupPrepareCommand =
+      services.restic.backups.hetzner-documents.backupPrepareCommand =
         "${config.systemd.package}/bin/systemctl start paperless-exporter.service";
 
       services.paperless.exporter = {

@@ -21,6 +21,20 @@ gen-sbctl-keys host:
 age-key host:
     cat modules/hosts/{{host}}/ssh_host_ed25519_key.pub | ssh-to-age
 
+# Authorize a host's SSH key on its Hetzner Storage Box sub-account
+storagebox-copy-id host:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    config=".#nixosConfigurations.{{host}}.config"
+    user=$(nix eval --raw "$config.restic.hetzner.user")
+    box="$user.your-storagebox.de"
+    scratch=$(mktemp -d)
+    trap 'rm -rf "$scratch"' EXIT
+    mkdir "$scratch/.ssh"
+    printf '[%s]:23 %s\n' "$box" "$(nix eval --raw "$config.programs.ssh.knownHosts.\"[$box]:23\".publicKey")" > "$scratch/known_hosts"
+    HOME="$scratch" ssh-copy-id -f -s -p 23 -o UserKnownHostsFile="$scratch/known_hosts" \
+        -i "$PWD/modules/hosts/{{host}}/ssh_host_ed25519_key.pub" "$user@$box"
+
 # Re-encrypt all sops secrets after updating .sops.yaml
 sops-rekey:
     find secrets -name '*.yaml' -exec sops updatekeys {} \;

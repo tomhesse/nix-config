@@ -1,5 +1,23 @@
+{ self, ... }:
 {
   configurations.nixos.loki.module = {
-    restic.offsite.user = "u591202-sub3";
+    imports = [ self.modules.nixos.restic ];
+
+    restic = {
+      mimir.repos.persistent = {
+        path = "/srv/backups/restic/loki";
+        paths = [ "/persistent" ];
+        at = "daily";
+      };
+
+      hetzner = {
+        user = "u591202-sub3";
+
+        repos.persistent = {
+          paths = [ "/persistent" ];
+          at = "21:00";
+        };
+      };
+    };
   };
 }
