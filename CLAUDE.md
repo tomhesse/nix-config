@@ -94,7 +94,7 @@ Corollaries:
 
 ### Dependency imports
 
-A module imports what it references by name and cannot run without: `restic`, `sanoid`,
+A module imports what it references by name and cannot run without: `restic-offsite`, `sanoid`,
 `syncoid` and `auto-upgrade` import `self.modules.nixos.notify-failure`, which in turn
 imports `nixos.msmtp`; `zfs` and `smartd` import `nixos.msmtp` for their own alerts;
 `vscodium` imports `homeManager.gnome-keyring`. Settings merged into another module's

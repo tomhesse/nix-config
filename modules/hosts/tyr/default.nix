@@ -9,7 +9,7 @@
       self.modules.nixos.desktop
       self.modules.nixos.impermanence
       self.modules.nixos.nfs-client
-      self.modules.nixos.restic
+      self.modules.nixos.restic-persistent
       self.modules.nixos.secure-boot
       self.modules.nixos.tang
       self.modules.nixos.user-thesse
