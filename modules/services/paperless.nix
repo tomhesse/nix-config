@@ -55,10 +55,7 @@ in
         };
       };
 
-      services.nginx.virtualHosts.${host} = {
-        useACMEHost = domain;
-        extraConfig = "client_max_body_size 100M;";
-      };
+      services.nginx.virtualHosts.${host}.extraConfig = "client_max_body_size 100M;";
 
       authelia.oidcClients.paperless = {
         name = "Paperless";
@@ -102,7 +99,7 @@ in
                       client_id = "paperless";
                       secret = config.sops.placeholder."services/paperless/oidc-client-secret";
                       settings = {
-                        server_url = "https://auth.${domain}";
+                        server_url = config.authelia.issuerUrl;
                         token_auth_method = "client_secret_post";
                       };
                     }

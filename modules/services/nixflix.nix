@@ -53,7 +53,7 @@ in
             username = null;
 
             oidc = {
-              authority = "https://auth.${domain}";
+              authority = config.authelia.issuerUrl;
               clientId = name;
               clientSecret._secret = serviceSecret "${name}/oidc-client-secret";
               userIdentifier = "contact@tomhesse.xyz";
@@ -645,10 +645,7 @@ in
       services.nginx.virtualHosts = {
         # nixflix's server-level `return 444` would preempt the nginx module's 404 location.
         "_".extraConfig = lib.mkForce "";
-      }
-      // lib.genAttrs forwardAuthHosts (_: {
-        locations."/".extraConfig = lib.mkAfter config.authelia.nginxAuthRequest;
-      });
+      };
 
       sops.secrets = lib.genAttrs (
         [

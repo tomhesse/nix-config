@@ -56,7 +56,7 @@ in
 
           oauth = {
             enabled = true;
-            issuerUrl = "https://auth.${domain}";
+            inherit (config.authelia) issuerUrl;
             clientId = "immich";
             clientSecret._secret = config.sops.secrets."services/immich/oidc-client-secret".path;
             scope = "openid email profile immich_role";
@@ -79,9 +79,6 @@ in
       };
 
       services.nginx.virtualHosts.${host} = {
-        useACMEHost = domain;
-        forceSSL = true;
-
         locations."/" = {
           proxyPass = "http://${cfg.host}:${toString cfg.port}";
           proxyWebsockets = true;

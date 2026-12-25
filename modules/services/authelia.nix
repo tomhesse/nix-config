@@ -8,6 +8,8 @@ in
     let
       address = "127.0.0.1:9091";
 
+      host = "auth.${domain}";
+
       instance = config.services.authelia.instances.main;
 
       unit = "authelia-${instance.name}.service";
@@ -31,7 +33,7 @@ in
         adminDomains = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [ ];
-          description = "Hostnames that require two-factor authentication for the admins group.";
+          description = "Hostnames put behind authelia's forward auth, open only to the admins group with two factors.";
         };
 
         oidcClients = lib.mkOption {
@@ -72,6 +74,13 @@ in
           );
           default = { };
           description = "OpenID Connect clients keyed by client ID, each restricted to one lldap group with two factors.";
+        };
+
+        issuerUrl = lib.mkOption {
+          type = lib.types.str;
+          readOnly = true;
+          default = "https://${host}";
+          description = "URL of authelia, the OpenID Connect issuer its clients log in through.";
         };
 
         nginxAuthRequest = lib.mkOption {
@@ -206,7 +215,7 @@ in
                 cookies = [
                   {
                     inherit domain;
-                    authelia_url = "https://auth.${domain}";
+                    authelia_url = config.authelia.issuerUrl;
                   }
                 ];
 
@@ -248,10 +257,7 @@ in
 
           nginx.virtualHosts = lib.mkMerge [
             {
-              "auth.${domain}" = {
-                useACMEHost = domain;
-                forceSSL = true;
-
+              ${host} = {
                 locations."/" = {
                   proxyPass = "http://${address}";
                   proxyWebsockets = true;
@@ -260,6 +266,8 @@ in
             }
 
             (lib.genAttrs config.authelia.adminDomains (_: {
+              locations."/".extraConfig = lib.mkAfter config.authelia.nginxAuthRequest;
+
               locations."/internal/authelia/authz" = {
                 proxyPass = "http://${address}/api/authz/auth-request";
 
