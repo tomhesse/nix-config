@@ -1,14 +1,30 @@
+{ self, ... }:
 {
-  configurations.nixos.tyr.module = {
-    services.restic.backups = {
-      persistent.exclude = [
-        "**/steamapps/common"
-        "**/steamapps/shadercache"
-      ];
+  configurations.nixos.tyr.module =
+    let
+      persistent = {
+        paths = [ "/persistent" ];
+        exclude = [
+          "**/steamapps/common"
+          "**/steamapps/shadercache"
+        ];
+      };
+    in
+    {
+      imports = [ self.modules.nixos.restic ];
 
-      offsite.timerConfig.OnCalendar = "22:00";
+      restic = {
+        mimir.repos.persistent = persistent // {
+          path = "/srv/backups/restic/tyr";
+          at = "daily";
+        };
+
+        hetzner = {
+          user = "u591202-sub2";
+          repos.persistent = persistent // {
+            at = "22:00";
+          };
+        };
+      };
     };
-
-    restic.offsite.user = "u591202-sub2";
-  };
 }

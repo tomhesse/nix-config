@@ -81,7 +81,14 @@ nix build .#installer-iso
 
 7. Create the host configuration in `modules/hosts/<hostname>/default.nix`.
 
-8. Deploy (also generates the facter report):
+8. Authorize the host on its Hetzner Storage Box sub-account (hosts with
+   `restic.hetzner` repos; asks for the sub-account password once):
+
+   ```bash
+   just storagebox-copy-id <hostname>
+   ```
+
+9. Deploy (also generates the facter report):
 
    ```bash
    just deploy <hostname> <user@target>
@@ -97,7 +104,7 @@ nix build .#installer-iso
    it runs against, so it picks up whatever hardware is attached at that moment —
    including transient devices such as an installer USB stick.
 
-9. Enroll secure boot keys (optional, requires UEFI Setup Mode):
+10. Enroll secure boot keys (optional, requires UEFI Setup Mode):
 
     Boot the target in UEFI Setup Mode, then SSH in and run:
 
@@ -107,13 +114,13 @@ nix build .#installer-iso
 
     After enrollment, enable Secure Boot in the UEFI firmware settings.
 
-10. Rebuild once for Limine to sign the boot files (optional, secure boot only):
+11. Rebuild once for Limine to sign the boot files (optional, secure boot only):
 
     ```bash
     just switch <hostname>
     ```
 
-11. Clean up temporary key material:
+12. Clean up temporary key material:
 
     ```bash
     just clean-keys
