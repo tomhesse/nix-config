@@ -1,9 +1,10 @@
+{ config, ... }:
+let
+  inherit (config.homelab) domain;
+in
 {
   flake.modules.nixos.acme =
     { config, ... }:
-    let
-      domain = "shrimphouse.xyz";
-    in
     {
       security.acme = {
         acceptTerms = true;

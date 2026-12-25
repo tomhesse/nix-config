@@ -1,4 +1,7 @@
-{ self, ... }:
+{ config, self, ... }:
+let
+  inherit (config.homelab) domain;
+in
 {
   flake.modules.nixos.restic =
     {
@@ -25,7 +28,7 @@
         };
 
         mimir = rec {
-          login = "restic-${config.networking.hostName}@mimir.shrimphouse.xyz";
+          login = "restic-${config.networking.hostName}@mimir.${domain}";
           sshCommand = "ssh ${login} -i ${hostKey} -s sftp";
           passwordSecret = "services/restic/password";
           runCheck = false;

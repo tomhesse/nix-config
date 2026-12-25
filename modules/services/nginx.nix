@@ -1,4 +1,7 @@
-{ self, ... }:
+{ config, self, ... }:
+let
+  inherit (config.homelab) domain;
+in
 {
   flake.modules.nixos.nginx = {
     imports = [ self.modules.nixos.acme ];
@@ -13,7 +16,7 @@
 
       virtualHosts."_" = {
         default = true;
-        useACMEHost = "shrimphouse.xyz";
+        useACMEHost = domain;
         addSSL = true;
 
         locations."/".return = "404";

@@ -1,4 +1,7 @@
+{ config, ... }:
 let
+  inherit (config.homelab) domain;
+
   hostsDir = ../../hosts;
   hostsDirContents = builtins.readDir hostsDir;
   hostNames = builtins.filter (name: hostsDirContents.${name} == "directory") (
@@ -41,7 +44,7 @@ in
       programs.ssh.knownHosts = lib.genAttrs hostsWithKeys (host: {
         publicKey = builtins.readFile (keyPathFor host);
         extraHostNames = [
-          "${host}.shrimphouse.xyz"
+          "${host}.${domain}"
         ]
         ++ lib.optional (host == config.networking.hostName) "localhost";
       });

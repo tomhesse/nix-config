@@ -1,4 +1,7 @@
-{ self, ... }:
+{ config, self, ... }:
+let
+  inherit (config.homelab) adminAddress domain mail;
+in
 {
   flake.modules.nixos.lldap =
     {
@@ -8,8 +11,6 @@
       ...
     }:
     let
-      domain = "shrimphouse.xyz";
-
       url = "http://localhost:${toString config.services.lldap.settings.http_port}";
 
       json = pkgs.formats.json { };
@@ -62,8 +63,8 @@
           settings = {
             http_url = "https://users.${domain}";
 
-            ldap_base_dn = "dc=shrimphouse,dc=xyz";
-            ldap_user_email = "admin@${domain}";
+            ldap_base_dn = lib.concatMapStringsSep "," (part: "dc=${part}") (lib.splitString "." domain);
+            ldap_user_email = adminAddress;
             ldap_user_pass_file = config.sops.secrets."services/lldap/admin-password".path;
             force_ldap_user_pass_reset = "always";
 
@@ -83,10 +84,10 @@
 
             smtp_options = {
               enable_password_reset = true;
-              server = "smtp.tem.scaleway.com";
-              port = 465;
-              user = "608deeb4-b226-44f7-bb38-4354d8029c7e";
-              from = "LLDAP <lldap@mail.${domain}>";
+              server = mail.relay.host;
+              inherit (mail.relay) port;
+              user = mail.relay.username;
+              from = "LLDAP <lldap@${mail.senderDomain}>";
               password_file = config.sops.secrets."services/lldap/smtp-password".path;
             };
           };

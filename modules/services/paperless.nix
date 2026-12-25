@@ -1,9 +1,11 @@
-{ self, ... }:
+{ config, self, ... }:
+let
+  inherit (config.homelab) domain mail;
+in
 {
   flake.modules.nixos.paperless =
     { config, ... }:
     let
-      domain = "shrimphouse.xyz";
       host = "paperless.${domain}";
 
       paperlessSecret = {
@@ -39,11 +41,11 @@
           PAPERLESS_DISABLE_REGULAR_LOGIN = true;
           PAPERLESS_REDIRECT_LOGIN_TO_SSO = true;
 
-          PAPERLESS_EMAIL_HOST = "smtp.tem.scaleway.com";
-          PAPERLESS_EMAIL_PORT = 465;
+          PAPERLESS_EMAIL_HOST = mail.relay.host;
+          PAPERLESS_EMAIL_PORT = mail.relay.port;
           PAPERLESS_EMAIL_USE_SSL = true;
-          PAPERLESS_EMAIL_HOST_USER = "608deeb4-b226-44f7-bb38-4354d8029c7e";
-          PAPERLESS_EMAIL_FROM = "Paperless <paperless@${config.msmtp.senderDomain}>";
+          PAPERLESS_EMAIL_HOST_USER = mail.relay.username;
+          PAPERLESS_EMAIL_FROM = "Paperless <paperless@${mail.senderDomain}>";
 
           PAPERLESS_AI_ENABLED = true;
           PAPERLESS_AI_LLM_BACKEND = "openai-like";

@@ -1,9 +1,12 @@
-{ self, ... }:
+{ config, self, ... }:
+let
+  inherit (config.homelab) adminAddress;
+in
 {
   flake.modules.nixos.notify-failure =
     { config, pkgs, ... }:
     let
-      address = config.msmtp.adminAddress;
+      address = adminAddress;
 
       notify = pkgs.writeShellScript "notify-failure" ''
         {

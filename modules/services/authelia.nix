@@ -1,10 +1,11 @@
-{ self, ... }:
+{ config, self, ... }:
+let
+  inherit (config.homelab) domain mail;
+in
 {
   flake.modules.nixos.authelia =
     { config, lib, ... }:
     let
-      domain = "shrimphouse.xyz";
-
       address = "127.0.0.1:9091";
 
       instance = config.services.authelia.instances.main;
@@ -219,9 +220,9 @@
               };
 
               notifier.smtp = {
-                address = "submissions://smtp.tem.scaleway.com:465";
-                username = "608deeb4-b226-44f7-bb38-4354d8029c7e";
-                sender = "Authelia <authelia@mail.${domain}>";
+                address = "submissions://${mail.relay.host}:${toString mail.relay.port}";
+                inherit (mail.relay) username;
+                sender = "Authelia <authelia@${mail.senderDomain}>";
               };
             };
           };

@@ -1,7 +1,8 @@
+{ config, ... }:
 {
   configurations.nixos.tyr.module = {
     fileSystems."/mnt/music" = {
-      device = "mimir.shrimphouse.xyz:/srv/data/media/music";
+      device = "mimir.${config.homelab.domain}:/srv/data/media/music";
       fsType = "nfs4";
       options = [
         "noauto"

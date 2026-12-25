@@ -1,9 +1,11 @@
-{ self, ... }:
+{ config, self, ... }:
+let
+  inherit (config.homelab) domain mail;
+in
 {
   flake.modules.nixos.immich =
     { config, ... }:
     let
-      domain = "shrimphouse.xyz";
       host = "photos.${domain}";
 
       cfg = config.services.immich;
@@ -64,13 +66,12 @@
 
           notifications.smtp = {
             enabled = true;
-            from = "Immich <immich@${config.msmtp.senderDomain}>";
+            from = "Immich <immich@${mail.senderDomain}>";
 
             transport = {
-              host = "smtp.tem.scaleway.com";
-              port = 465;
+              inherit (mail.relay) host port;
               secure = true;
-              username = "608deeb4-b226-44f7-bb38-4354d8029c7e";
+              inherit (mail.relay) username;
               password._secret = config.sops.secrets."services/immich/smtp-password".path;
             };
           };
