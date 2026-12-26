@@ -64,6 +64,7 @@
       self.modules.homeManager.wallpaper
       self.modules.homeManager.xdg-autostart
       self.modules.homeManager.xdg-user-dirs
+      self.modules.homeManager.yubikey
       self.modules.homeManager.zathura
     ];
   };

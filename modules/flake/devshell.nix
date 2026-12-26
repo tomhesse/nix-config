@@ -5,6 +5,7 @@
       devShells.default = pkgs.mkShellNoCC {
         inputsFrom = [ config.pre-commit.devShell ];
         packages = with pkgs; [
+          age
           home-manager
           just
           nix-diff
