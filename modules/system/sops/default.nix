@@ -1,5 +1,23 @@
 { inputs, ... }:
 {
+  perSystem =
+    { lib, pkgs, ... }:
+    {
+      pre-commit.settings.hooks.sops-recipients = {
+        enable = true;
+        name = "sops-recipients";
+        description = "Reject sops recipients that are not post-quantum";
+        entry = lib.getExe (
+          pkgs.writeShellApplication {
+            name = "sops-recipients";
+            runtimeInputs = [ pkgs.gnugrep ];
+            text = builtins.readFile ./check-recipients.sh;
+          }
+        );
+        files = "^(\\.sops\\.yaml|secrets/.*\\.yaml)$";
+      };
+    };
+
   flake-file.inputs.sops-nix = {
     url = "github:Mic92/sops-nix";
     inputs.nixpkgs.follows = "nixpkgs";
@@ -10,8 +28,6 @@
     let
       persistent = config.environment.persistence."/persistent".enable;
       keyDir = "${lib.optionalString persistent "/persistent"}/var/lib/sops-nix";
-      isEd25519 = key: key.type == "ed25519";
-      keys = builtins.filter isEd25519 config.services.openssh.hostKeys;
     in
     {
       imports = [ inputs.sops-nix.nixosModules.sops ];
@@ -26,7 +42,7 @@
         sops = {
           defaultSopsFile = ../../../secrets/hosts/${config.networking.hostName}/nixos.yaml;
           age.keyFile = "${keyDir}/key.txt";
-          age.sshKeyPaths = map (key: key.path) keys;
+          age.sshKeyPaths = [ ];
         };
 
         environment.persistCleanup.ignoredPaths = lib.optional persistent keyDir;

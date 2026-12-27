@@ -61,13 +61,14 @@ nix build .#installer-iso
    just gen-host-key <hostname> etc/ssh
    ```
 
-5. Derive the age key and update `.sops.yaml`:
+5. Generate the host's post-quantum sops key, which prints its age recipient:
 
    ```bash
-   just age-key <hostname>
+   just gen-sops-key <hostname>                     # impermanent root
+   just gen-sops-key <hostname> var/lib/sops-nix    # persistent root
    ```
 
-   Add the age key to `.sops.yaml`, then re-encrypt secrets:
+   Add the recipient to `.sops.yaml`, then re-encrypt secrets with a YubiKey plugged in:
 
    ```bash
    just sops-rekey

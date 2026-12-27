@@ -13,7 +13,6 @@
           nix-tree
           sbctl
           sops
-          ssh-to-age
         ];
         shellHook = ''
           export SOPS_AGE_KEY_FILE="$(git rev-parse --show-toplevel)/secrets/yubikeys.txt"

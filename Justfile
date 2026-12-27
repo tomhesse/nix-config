@@ -17,9 +17,10 @@ gen-sbctl-keys host:
     mkdir -p /tmp/extra-files/{{host}}/persistent/var/lib/sbctl
     sbctl create-keys --disable-landlock --export /tmp/extra-files/{{host}}/persistent/var/lib/sbctl/keys --database-path /tmp/extra-files/{{host}}/persistent/var/lib/sbctl/GUID
 
-# Show age key derived from host SSH key
-age-key host:
-    cat modules/hosts/{{host}}/ssh_host_ed25519_key.pub | ssh-to-age
+# Generate a post-quantum sops key for a new host and print its recipient (pass "var/lib/sops-nix" for a persistent root)
+gen-sops-key host dir="persistent/var/lib/sops-nix":
+    mkdir -p /tmp/extra-files/{{host}}/{{dir}}
+    age-keygen -pq -o /tmp/extra-files/{{host}}/{{dir}}/key.txt
 
 # Authorize a host's SSH key on its Hetzner Storage Box sub-account
 storagebox-copy-id host:
