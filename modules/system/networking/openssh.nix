@@ -14,7 +14,7 @@ in
   flake.modules.nixos.openssh =
     { config, lib, ... }:
     let
-      persistent = config.environment.persistence."/persistent".enable;
+      hostKey = "/etc/ssh/ssh_host_ed25519_key";
     in
     {
       services.openssh = {
@@ -27,19 +27,16 @@ in
         };
         hostKeys = [
           {
-            # On an ephemeral root the direct /persistent path is used instead of the
-            # standard /etc/ssh one, because sops reads this key during activation
-            # (setupSecrets) before the impermanence bind mount for the file is
-            # guaranteed to exist. Hosts with a persistent root have no /persistent and
-            # no such ordering problem, so they use the stock location.
-            path =
-              if persistent then "/persistent/etc/ssh/ssh_host_ed25519_key" else "/etc/ssh/ssh_host_ed25519_key";
+            path = hostKey;
             type = "ed25519";
           }
         ];
       };
 
-      environment.persistCleanup.ignoredPaths = lib.optional persistent "/persistent/etc/ssh";
+      environment.persistence."/persistent".files = [
+        hostKey
+        "${hostKey}.pub"
+      ];
 
       programs.ssh.knownHosts = lib.genAttrs hostsWithKeys (host: {
         publicKey = builtins.readFile (keyPathFor host);

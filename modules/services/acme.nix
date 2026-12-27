@@ -20,8 +20,6 @@ in
         };
       };
 
-      sops.secrets."services/acme/scaleway-secret-key" = {
-        sopsFile = config.sops.hostSecretsFile;
-      };
+      sops.secrets."services/acme/scaleway-secret-key" = { };
     };
 }

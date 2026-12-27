@@ -1,5 +1,23 @@
 { inputs, ... }:
 {
+  perSystem =
+    { lib, pkgs, ... }:
+    {
+      pre-commit.settings.hooks.sops-recipients = {
+        enable = true;
+        name = "sops-recipients";
+        description = "Reject sops recipients that are not post-quantum";
+        entry = lib.getExe (
+          pkgs.writeShellApplication {
+            name = "sops-recipients";
+            runtimeInputs = [ pkgs.gnugrep ];
+            text = builtins.readFile ./check-recipients.sh;
+          }
+        );
+        files = "^(\\.sops\\.yaml|secrets/.*\\.yaml)$";
+      };
+    };
+
   flake-file.inputs.sops-nix = {
     url = "github:Mic92/sops-nix";
     inputs.nixpkgs.follows = "nixpkgs";
@@ -8,21 +26,26 @@
   flake.modules.nixos.sops =
     { config, lib, ... }:
     let
-      isEd25519 = key: key.type == "ed25519";
-      keys = builtins.filter isEd25519 config.services.openssh.hostKeys;
+      persistent = config.environment.persistence."/persistent".enable;
+      keyDir = "${lib.optionalString persistent "/persistent"}/var/lib/sops-nix";
     in
     {
       imports = [ inputs.sops-nix.nixosModules.sops ];
 
-      options.sops.hostSecretsFile = lib.mkOption {
+      options.sops.sharedSecretsFile = lib.mkOption {
         type = lib.types.path;
-        default = ../../../secrets/hosts/${config.networking.hostName}/nixos.yaml;
-        description = "The sops file holding this host's own secrets.";
+        default = ../../../secrets/nixos.yaml;
+        description = "The sops file holding the secrets every host shares.";
       };
 
-      config.sops = {
-        defaultSopsFile = ../../../secrets/nixos.yaml;
-        age.sshKeyPaths = map (key: key.path) keys;
+      config = {
+        sops = {
+          defaultSopsFile = ../../../secrets/hosts/${config.networking.hostName}/nixos.yaml;
+          age.keyFile = "${keyDir}/key.txt";
+          age.sshKeyPaths = [ ];
+        };
+
+        environment.persistCleanup.ignoredPaths = lib.optional persistent keyDir;
       };
     };
 

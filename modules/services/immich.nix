@@ -9,10 +9,6 @@ in
       host = "photos.${domain}";
 
       cfg = config.services.immich;
-
-      immichSecret = {
-        sopsFile = config.sops.hostSecretsFile;
-      };
     in
     {
       imports = [
@@ -105,9 +101,9 @@ in
       };
 
       sops.secrets = {
-        "services/immich/oidc-client-secret" = immichSecret;
-        "services/immich/oidc-client-secret-digest" = immichSecret;
-        "services/immich/smtp-password" = immichSecret;
+        "services/immich/oidc-client-secret" = { };
+        "services/immich/oidc-client-secret-digest" = { };
+        "services/immich/smtp-password" = { };
       };
     };
 }

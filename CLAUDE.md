@@ -113,10 +113,10 @@ Modules compose into roles, which hosts import:
 ```
 base ← desktop ← (loki, tyr)
 base ← server  ← mimir
-base ← cli     ← fenrir (homeManager only)
+base ← wsl     ← fenrir (homeManager only)
 ```
 
-`modules/roles/` holds `base.nix`, `desktop.nix`, `server.nix` and `cli.nix`, which are
+`modules/roles/` holds `base.nix`, `cli.nix`, `desktop.nix`, `server.nix` and `wsl.nix`, which are
 pure import lists. Put a new feature module in its own file, then add it to the right
 role — hosts should only import roles plus host-specific modules. A NixOS role brings in
 its home-manager half itself through `home-manager.sharedModules`, so a host importing
@@ -169,16 +169,21 @@ being added to `allowedUnfree`.
 
 ### Secrets
 
-sops-nix with age keys derived from SSH host keys (`just age-key`), plus a GPG key for
-the human. Three scopes, each with its own rule in `.sops.yaml`:
+sops-nix with post-quantum age keys only: two YubiKeys (hybrid ML-KEM via
+age-plugin-yubikey, stubs in `secrets/yubikeys.txt`, which the dev shell sets as
+`SOPS_AGE_KEY_FILE`) for the human, an `age-keygen -pq` key per host at
+`/var/lib/sops-nix/key.txt` (under `/persistent` on impermanent hosts), and a user key
+for home-manager. The `sops-recipients` hook rejects any other recipient. sops shows no
+prompt when a YubiKey waits for a touch; "Failed to decrypt YubiKey stanza" usually
+means it was not touched. Three scopes, each with its own rule in `.sops.yaml`:
 
-- `secrets/nixos.yaml` — shared across all hosts
-- `secrets/thesse.yaml` — shared user secrets (home-manager)
-- `secrets/hosts/<host>/nixos.yaml` — host-specific
+- `secrets/hosts/<host>/nixos.yaml` — host-specific, the default sops file
+- `secrets/nixos.yaml` — shared across all hosts, referenced with
+  `sopsFile = config.sops.sharedSecretsFile`
+- `secrets/thesse.yaml` — user secrets (home-manager)
 
-Only `modules/system/sops/default.nix` knows these paths. Host-specific secrets are
-referenced with `sopsFile = config.sops.hostSecretsFile` (see
-`modules/system/backups/restic.nix`). After editing `.sops.yaml`, run `just sops-rekey`.
+Only `modules/system/sops/default.nix` knows these paths. After editing `.sops.yaml`,
+run `just sops-rekey`.
 
 ### Impermanence
 

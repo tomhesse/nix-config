@@ -56,6 +56,6 @@
         };
       };
 
-      sops.secrets.${passwordSecret}.sopsFile = config.sops.hostSecretsFile;
+      sops.secrets.${passwordSecret} = { };
     };
 }

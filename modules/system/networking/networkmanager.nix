@@ -10,8 +10,8 @@
     {
       sops = {
         secrets = {
-          "wireless/Shrimphouse" = { };
-          "wireless/Tom's iPhone" = { };
+          "wireless/Shrimphouse".sopsFile = config.sops.sharedSecretsFile;
+          "wireless/Tom's iPhone".sopsFile = config.sops.sharedSecretsFile;
         };
 
         templates.networkmanager = {

@@ -22,10 +22,6 @@ in
       ...
     }:
     let
-      hostSecret = {
-        sopsFile = config.sops.hostSecretsFile;
-      };
-
       hostOf = subdomain: "${subdomain}.${config.nixflix.reverseProxy.domain}";
 
       forwardAuthHosts = map hostOf [
@@ -687,7 +683,7 @@ in
           "services/sabnzbd/servers/${name}/username"
           "services/sabnzbd/servers/${name}/password"
         ]) usenetServers
-      ) (_: hostSecret);
+      ) (_: { });
 
       sops.templates."navidrome-env" = {
         content =
