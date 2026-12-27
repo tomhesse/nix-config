@@ -8,6 +8,8 @@
   flake.modules.nixos.sops =
     { config, lib, ... }:
     let
+      persistent = config.environment.persistence."/persistent".enable;
+      keyDir = "${lib.optionalString persistent "/persistent"}/var/lib/sops-nix";
       isEd25519 = key: key.type == "ed25519";
       keys = builtins.filter isEd25519 config.services.openssh.hostKeys;
     in
@@ -20,9 +22,14 @@
         description = "The sops file holding the secrets every host shares.";
       };
 
-      config.sops = {
-        defaultSopsFile = ../../../secrets/hosts/${config.networking.hostName}/nixos.yaml;
-        age.sshKeyPaths = map (key: key.path) keys;
+      config = {
+        sops = {
+          defaultSopsFile = ../../../secrets/hosts/${config.networking.hostName}/nixos.yaml;
+          age.keyFile = "${keyDir}/key.txt";
+          age.sshKeyPaths = map (key: key.path) keys;
+        };
+
+        environment.persistCleanup.ignoredPaths = lib.optional persistent keyDir;
       };
     };
 

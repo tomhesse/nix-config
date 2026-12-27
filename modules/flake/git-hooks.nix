@@ -65,6 +65,7 @@
         ];
         exclude = [
           "*.jwe"
+          ".sops.yaml"
           "facter.json"
           "secrets/"
         ];
