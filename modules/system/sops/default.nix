@@ -14,14 +14,14 @@
     {
       imports = [ inputs.sops-nix.nixosModules.sops ];
 
-      options.sops.hostSecretsFile = lib.mkOption {
+      options.sops.sharedSecretsFile = lib.mkOption {
         type = lib.types.path;
-        default = ../../../secrets/hosts/${config.networking.hostName}/nixos.yaml;
-        description = "The sops file holding this host's own secrets.";
+        default = ../../../secrets/nixos.yaml;
+        description = "The sops file holding the secrets every host shares.";
       };
 
       config.sops = {
-        defaultSopsFile = ../../../secrets/nixos.yaml;
+        defaultSopsFile = ../../../secrets/hosts/${config.networking.hostName}/nixos.yaml;
         age.sshKeyPaths = map (key: key.path) keys;
       };
     };

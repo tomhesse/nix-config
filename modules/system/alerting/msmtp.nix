@@ -24,8 +24,6 @@ in
         };
       };
 
-      sops.secrets."services/msmtp/password" = {
-        sopsFile = config.sops.hostSecretsFile;
-      };
+      sops.secrets."services/msmtp/password" = { };
     };
 }

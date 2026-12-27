@@ -7,10 +7,6 @@ in
     { config, ... }:
     let
       host = "paperless.${domain}";
-
-      paperlessSecret = {
-        sopsFile = config.sops.hostSecretsFile;
-      };
     in
     {
       imports = [
@@ -66,10 +62,10 @@ in
 
       sops = {
         secrets = {
-          "services/paperless/ai-api-key" = paperlessSecret;
-          "services/paperless/oidc-client-secret" = paperlessSecret;
-          "services/paperless/oidc-client-secret-digest" = paperlessSecret;
-          "services/paperless/smtp-password" = paperlessSecret;
+          "services/paperless/ai-api-key" = { };
+          "services/paperless/oidc-client-secret" = { };
+          "services/paperless/oidc-client-secret-digest" = { };
+          "services/paperless/smtp-password" = { };
         };
 
         templates."paperless-env" = {

@@ -7,8 +7,14 @@
       ...
     }:
     {
-      sops.secrets."users/thesse/password".neededForUsers = true;
-      sops.secrets."users/thesse/age-key".owner = "thesse";
+      sops.secrets."users/thesse/password" = {
+        sopsFile = config.sops.sharedSecretsFile;
+        neededForUsers = true;
+      };
+      sops.secrets."users/thesse/age-key" = {
+        sopsFile = config.sops.sharedSecretsFile;
+        owner = "thesse";
+      };
 
       users.users.thesse = {
         isNormalUser = true;

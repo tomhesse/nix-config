@@ -152,7 +152,6 @@ in
         sops.secrets =
           let
             lldapSecret = {
-              sopsFile = config.sops.hostSecretsFile;
               group = "lldap-secrets";
               mode = "0440";
               restartUnits = [ "lldap.service" ];

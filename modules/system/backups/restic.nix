@@ -328,7 +328,7 @@ in
         ];
 
         sops.secrets = lib.mapAttrs' (
-          _: location: lib.nameValuePair location.passwordSecret { sopsFile = config.sops.hostSecretsFile; }
+          _: location: lib.nameValuePair location.passwordSecret { }
         ) usedLocations;
       };
     };

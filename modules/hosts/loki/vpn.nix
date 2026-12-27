@@ -7,8 +7,8 @@ in
     { config, ... }:
     {
       sops.secrets = {
-        "services/wireguard/shrimphouse-vpn-01".sopsFile = config.sops.hostSecretsFile;
-        "services/wireguard/shrimphouse-vpn-01-psk".sopsFile = config.sops.hostSecretsFile;
+        "services/wireguard/shrimphouse-vpn-01" = { };
+        "services/wireguard/shrimphouse-vpn-01-psk" = { };
       };
 
       sops.templates.networkmanager.content = ''

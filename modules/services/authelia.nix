@@ -302,7 +302,6 @@ in
         sops.secrets =
           let
             autheliaSecret = {
-              sopsFile = config.sops.hostSecretsFile;
               owner = instance.user;
               restartUnits = [ unit ];
             };
