@@ -113,10 +113,10 @@ Modules compose into roles, which hosts import:
 ```
 base ← desktop ← (loki, tyr)
 base ← server  ← mimir
-base ← cli     ← fenrir (homeManager only)
+base ← wsl     ← fenrir (homeManager only)
 ```
 
-`modules/roles/` holds `base.nix`, `desktop.nix`, `server.nix` and `cli.nix`, which are
+`modules/roles/` holds `base.nix`, `cli.nix`, `desktop.nix`, `server.nix` and `wsl.nix`, which are
 pure import lists. Put a new feature module in its own file, then add it to the right
 role — hosts should only import roles plus host-specific modules. A NixOS role brings in
 its home-manager half itself through `home-manager.sharedModules`, so a host importing
