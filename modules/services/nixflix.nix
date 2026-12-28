@@ -33,9 +33,7 @@ in
 
       oidcApps = {
         radarr = "Radarr";
-        radarr-anime = "Radarr Anime";
         sonarr = "Sonarr";
-        sonarr-anime = "Sonarr Anime";
       };
 
       oidcApp = name: {
@@ -259,7 +257,7 @@ in
           onHealthIssue = true;
           onHealthRestored = true;
         }
-        // lib.genAttrs quietEvents.${lib.removeSuffix "-anime" name} (_: false);
+        // lib.genAttrs quietEvents.${name} (_: false);
     in
     {
       imports = [
