@@ -14,19 +14,19 @@
       # flake system it does nothing but log two warnings per run.
       upgrade = false;
 
-      dates = "10:00";
+      dates = "00:00";
       randomizedDelaySec = "15m";
       fixedRandomDelay = true;
 
       # The window is a check after the build, not a wait: finishing before
       # lower skips the reboot just like finishing after upper, so dates sits on
-      # the lower edge and the window spans the build-time variance. 10:00-12:00
-      # is the gap between restic-sanity (09:00, +1h jitter) and restic-check
-      # (noon on the 1st, long).
+      # the lower edge and the window spans the build-time variance. 00:00-01:00
+      # ends before postgresqlBackup (01:15), which starts the nightly chain of
+      # restic backups that a reboot would cut off.
       allowReboot = true;
       rebootWindow = {
-        lower = "10:00";
-        upper = "12:00";
+        lower = "00:00";
+        upper = "01:00";
       };
     };
 
