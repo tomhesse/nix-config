@@ -11,7 +11,7 @@ in
   allowedUnfree = [ "unrar" ];
 
   flake-file.inputs.nixflix = {
-    url = "github:kiriwalawren/nixflix/v7.1.0";
+    url = "github:kiriwalawren/nixflix/v7.2.0";
     inputs.nixpkgs.follows = "nixpkgs";
   };
 
@@ -272,8 +272,11 @@ in
         self.modules.nixos.postgresql
       ];
 
-      nixflix = lib.mapAttrs (name: _: oidcApp name) oidcApps // {
+      nixflix = lib.recursiveUpdate (lib.mapAttrs (name: _: oidcApp name) oidcApps) {
         enable = true;
+
+        radarr.anime.enable = true;
+        sonarr.anime.enable = true;
 
         mediaDir = "/srv/data/media";
         downloadsDir = "/srv/data";
