@@ -26,6 +26,7 @@ def parse_args():
     parser.add_argument("--cache", type=Path, required=True)
     parser.add_argument("--ffprobe", default="ffprobe")
     parser.add_argument("--audio-language", action="append", default=[])
+    parser.add_argument("--rebuild", action="store_true")
     parser.add_argument("--build-under", type=float, default=36)
     parser.add_argument("--build-to", type=float, default=48)
     parser.add_argument("--retain", type=float, default=24)
@@ -182,17 +183,18 @@ def parse_xmltv_time(value):
     return datetime.strptime(value, "%Y%m%d%H%M%S %z")
 
 
-def write_xmltv(path, channel, items, retain_after):
+def write_xmltv(path, channel, items, retain_after, keep_old):
     tv = ET.Element("tv")
     first = items[0][0] if items else None
     try:
-        for old in ET.parse(path).getroot().iter("programme"):
-            stop = parse_xmltv_time(old.get("stop"))
-            start = parse_xmltv_time(old.get("start"))
-            if stop > retain_after and (first is None or start < first):
-                tv.append(old)
+        old_programmes = ET.parse(path).getroot().iter("programme")
     except (FileNotFoundError, ET.ParseError):
-        pass
+        old_programmes = []
+    for old in old_programmes if keep_old else []:
+        stop = parse_xmltv_time(old.get("stop"))
+        start = parse_xmltv_time(old.get("start"))
+        if stop > retain_after and (first is None or start < first):
+            tv.append(old)
     for start, finish, ep in items:
         programme = ET.SubElement(
             tv, "programme",
@@ -217,7 +219,9 @@ def main():
     args.playout.mkdir(parents=True, exist_ok=True)
 
     existing = list(playout_files(args.playout))
-    horizon = max((f for _, _, f in existing), default=None)
+    horizon = None
+    if not args.rebuild:
+        horizon = max((f for _, _, f in existing), default=None)
 
     items = []
     if horizon is None or horizon < now + timedelta(hours=args.build_under):
@@ -238,10 +242,12 @@ def main():
         write_playout(args.playout, items)
         print(f"scheduled {len(items)} episodes until {items[-1][1]}")
 
-    write_xmltv(args.xmltv, args.channel, items, retain_after)
+    write_xmltv(
+        args.xmltv, args.channel, items, retain_after, not args.rebuild,
+    )
 
     for path, _, finish in existing:
-        if finish < retain_after:
+        if args.rebuild or finish < retain_after:
             path.unlink()
 
 
