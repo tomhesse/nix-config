@@ -344,7 +344,31 @@ in
 
         recyclarr = {
           enable = true;
-          cleanupUnmanagedProfiles.enable = true;
+
+          cleanupUnmanagedProfiles = {
+            enable = true;
+            managedProfiles = [
+              "[SQP] SQP-1 (1080p)"
+              "WEB-1080p (Alternative)"
+              "[German] HD Bluray + WEB"
+              "[Anime] Remux-1080p"
+            ];
+          };
+
+          config.sonarr.sonarr.quality_profiles = [
+            {
+              trash_id = "9d142234e45d6143785ac55f5a9e8dc9"; # WEB-1080p (Alternative)
+              reset_unmatched_scores.enabled = true;
+            }
+            {
+              trash_id = "dca7e5e9e99c703bcbdaaa471dd40e98"; # [German] HD Bluray + WEB
+              reset_unmatched_scores.enabled = true;
+            }
+            {
+              trash_id = "20e0fc959f1f1704bed501f23bdae76f"; # [Anime] Remux-1080p
+              reset_unmatched_scores.enabled = true;
+            }
+          ];
         };
 
         jellyfin = {
