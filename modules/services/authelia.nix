@@ -21,6 +21,12 @@ in
       claimingClients = lib.filterAttrs (_: client: client.claims != { }) config.authelia.oidcClients;
 
       oidcClaims = lib.mergeAttrsList (lib.mapAttrsToList (_: client: client.claims) claimingClients);
+
+      forwardAuthHosts = lib.attrNames config.authelia.forwardAuthDomains;
+
+      forwardAuthGroups = lib.unique (
+        lib.mapAttrsToList (_: domain: domain.group) config.authelia.forwardAuthDomains
+      );
     in
     {
       imports = [
@@ -30,10 +36,18 @@ in
       ];
 
       options.authelia = {
-        adminDomains = lib.mkOption {
-          type = lib.types.listOf lib.types.str;
-          default = [ ];
-          description = "Hostnames put behind authelia's forward auth, open only to the admins group with two factors.";
+        forwardAuthDomains = lib.mkOption {
+          type = lib.types.attrsOf (
+            lib.types.submodule {
+              options.group = lib.mkOption {
+                type = lib.types.str;
+                default = "admins";
+                description = "lldap group whose members may pass, with two factors.";
+              };
+            }
+          );
+          default = { };
+          description = "Hostnames put behind authelia's forward auth, each open to one lldap group with two factors.";
         };
 
         oidcClients = lib.mkOption {
@@ -112,7 +126,8 @@ in
             "admins"
             "users"
           ]
-          ++ oidcGroups;
+          ++ oidcGroups
+          ++ forwardAuthGroups;
 
           serviceAccounts.authelia = {
             email = "authelia@${domain}";
@@ -173,19 +188,19 @@ in
               };
 
               access_control =
-                if config.authelia.adminDomains == [ ] then
+                if forwardAuthHosts == [ ] then
                   { default_policy = "two_factor"; }
                 else
                   {
                     default_policy = "deny";
 
-                    rules = [
-                      {
-                        domain = lib.sort lib.lessThan config.authelia.adminDomains;
-                        subject = [ "group:admins" ];
-                        policy = "two_factor";
-                      }
-                    ];
+                    rules = map (group: {
+                      domain = lib.attrNames (
+                        lib.filterAttrs (_: domain: domain.group == group) config.authelia.forwardAuthDomains
+                      );
+                      subject = [ "group:${group}" ];
+                      policy = "two_factor";
+                    }) forwardAuthGroups;
                   };
 
               definitions = lib.mkIf (oidcClaims != { }) {
@@ -265,7 +280,7 @@ in
               };
             }
 
-            (lib.genAttrs config.authelia.adminDomains (_: {
+            (lib.genAttrs forwardAuthHosts (_: {
               locations."/".extraConfig = lib.mkAfter config.authelia.nginxAuthRequest;
 
               locations."/internal/authelia/authz" = {
