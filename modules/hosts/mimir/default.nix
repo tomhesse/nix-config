@@ -8,6 +8,7 @@
         self.modules.nixos.authelia
         self.modules.nixos.auto-upgrade
         self.modules.nixos.common-cpu-intel
+        self.modules.nixos.ersatztv
         self.modules.nixos.common-pc-ssd
         self.modules.nixos.grub
         self.modules.nixos.immich
