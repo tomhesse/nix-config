@@ -48,6 +48,7 @@
           };
 
           "whipper.cd.rip" = {
+            prompt = true;
             output_directory = "${config.xdg.userDirs.extraConfig.TEMP}/rips";
             track_template = "%%A - %%d/%%t - %%n";
             disc_template = "%%A - %%d/%%A - %%d";
