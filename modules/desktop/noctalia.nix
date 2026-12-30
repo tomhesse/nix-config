@@ -76,6 +76,7 @@
             "stripes"
             "crt"
           ];
+          battery.warning_threshold = 20;
           theme.builtin = "Catppuccin";
           wallpaper.default.path = "${config.wallpaper}";
 
