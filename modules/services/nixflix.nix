@@ -273,8 +273,15 @@ in
       nixflix = lib.recursiveUpdate (lib.mapAttrs (name: _: oidcApp name) oidcApps) {
         enable = true;
 
-        radarr.anime.enable = true;
-        sonarr.anime.enable = true;
+        radarr = {
+          anime.enable = true;
+          config.mediaManagement.downloadPropersAndRepacks = "doNotPrefer";
+        };
+
+        sonarr = {
+          anime.enable = true;
+          config.mediaManagement.downloadPropersAndRepacks = "doNotPrefer";
+        };
 
         mediaDir = "/srv/data/media";
         downloadsDir = "/srv/data";
