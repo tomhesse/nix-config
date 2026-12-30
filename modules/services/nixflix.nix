@@ -630,7 +630,7 @@ in
       };
 
       authelia = {
-        adminDomains = forwardAuthHosts;
+        forwardAuthDomains = lib.genAttrs forwardAuthHosts (_: { });
 
         oidcClients = lib.mapAttrs (name: title: {
           name = title;
