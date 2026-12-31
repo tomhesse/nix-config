@@ -73,6 +73,35 @@
         StateDirectory = "ersatztv";
         UMask = "0027";
       };
+
+      schedulerConfig = serviceConfig // {
+        Type = "oneshot";
+        LoadCredential = "shows:${config.sops.secrets.${showsSecret}.path}";
+      };
+
+      schedulerArgs = [
+        (lib.getExe scheduler)
+        "--shows"
+        "%d/shows"
+        "--root"
+        (lib.head config.nixflix.sonarr.mediaDirs)
+        "--playout"
+        "${stateDir}/playout/1"
+        "--xmltv"
+        "${stateDir}/xmltv/${tvgId}.xml"
+        "--channel"
+        tvgId
+        "--cache"
+        "${stateDir}/durations.json"
+        "--ffprobe"
+        "${pkgs.ffmpeg}/bin/ffprobe"
+        "--audio-language"
+        "ger"
+        "--audio-language"
+        "deu"
+        "--audio-language"
+        "eng"
+      ];
     in
     {
       imports = [ self.modules.nixos.nixflix ];
@@ -107,32 +136,16 @@
 
           ersatztv-playout = {
             description = "Schedule ErsatzTV channel playouts";
-            serviceConfig = serviceConfig // {
-              Type = "oneshot";
-              LoadCredential = "shows:${config.sops.secrets.${showsSecret}.path}";
-              ExecStart = lib.escapeShellArgs [
-                (lib.getExe scheduler)
-                "--shows"
-                "%d/shows"
-                "--root"
-                (lib.head config.nixflix.sonarr.mediaDirs)
-                "--playout"
-                "${stateDir}/playout/1"
-                "--xmltv"
-                "${stateDir}/xmltv/${tvgId}.xml"
-                "--channel"
-                tvgId
-                "--cache"
-                "${stateDir}/durations.json"
-                "--ffprobe"
-                "${pkgs.ffmpeg}/bin/ffprobe"
-                "--audio-language"
-                "ger"
-                "--audio-language"
-                "deu"
-                "--audio-language"
-                "eng"
-              ];
+            serviceConfig = schedulerConfig // {
+              ExecStart = lib.escapeShellArgs schedulerArgs;
+            };
+          };
+
+          ersatztv-rebuild = {
+            description = "Rebuild ErsatzTV channel playouts from scratch";
+            serviceConfig = schedulerConfig // {
+              ExecStart = lib.escapeShellArgs (schedulerArgs ++ [ "--rebuild" ]);
+              ExecStartPost = "+${config.systemd.package}/bin/systemctl try-restart ersatztv.service";
             };
           };
 
