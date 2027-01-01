@@ -14,6 +14,7 @@ PLAYOUT_VERSION = "https://ersatztv.org/playout/version/0.0.7"
 VIDEO_EXTENSIONS = {".avi", ".m4v", ".mkv", ".mov", ".mp4", ".ts", ".webm"}
 EPISODE = re.compile(r" - S(\d+)E(\d+)(?:-?E\d+)*(?: - (.+?))?(?: \[.*)?$")
 SHOW_SUFFIX = re.compile(r"(?: \(\d{4}\))?(?: \[[^\]]*\])*$")
+IMAGE_EXTENSIONS = (".jpg", ".png", ".webp")
 
 
 def parse_args():
@@ -59,10 +60,21 @@ def playout_files(folder):
         yield path, start, finish
 
 
+def find_image(folder, names):
+    for name in names:
+        for ext in IMAGE_EXTENSIONS:
+            path = folder / f"{name}{ext}"
+            if path.is_file():
+                return str(path)
+    return None
+
+
 def scan(root, folders):
     shows = {}
     for folder in folders:
         name = SHOW_SUFFIX.sub("", folder)
+        poster = find_image(root / folder, ["poster", "folder"])
+        backdrop = find_image(root / folder, ["backdrop", "fanart"])
         episodes = []
         for path in sorted((root / folder).rglob("*")):
             if path.suffix.lower() not in VIDEO_EXTENSIONS:
@@ -77,6 +89,9 @@ def scan(root, folders):
                     "season": int(match[1]),
                     "episode": int(match[2]),
                     "title": match[3],
+                    "poster": poster,
+                    "backdrop": backdrop,
+                    "still": find_image(path.parent, [f"{path.stem}-thumb"]),
                 }
             )
         if episodes:
@@ -203,12 +218,17 @@ def write_xmltv(path, channel, items, retain_after, keep_old):
         ET.SubElement(programme, "title").text = ep["show"]
         if ep["title"]:
             ET.SubElement(programme, "sub-title").text = ep["title"]
+        if ep.get("poster"):
+            ET.SubElement(programme, "icon", src=ep["poster"])
         ET.SubElement(programme, "episode-num", system="xmltv_ns").text = (
             f"{ep['season'] - 1}.{ep['episode'] - 1}."
         )
         ET.SubElement(programme, "episode-num", system="onscreen").text = (
             f"S{ep['season']:02}E{ep['episode']:02}"
         )
+        for kind in ("still", "backdrop"):
+            if ep.get(kind):
+                ET.SubElement(programme, "image", type=kind).text = ep[kind]
     write_atomic(path, ET.tostring(tv, encoding="utf-8", xml_declaration=True))
 
 
