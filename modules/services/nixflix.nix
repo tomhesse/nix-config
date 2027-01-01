@@ -726,7 +726,6 @@ in
           ]
           ++ lib.concatMap (name: [
             "services/${name}/api-key"
-            "services/${name}/oidc-client-secret"
             "services/${name}/oidc-client-secret-digest"
           ]) (lib.attrNames oidcApps)
           ++ map (name: "services/prowlarr/indexers/${name}") [
@@ -742,7 +741,13 @@ in
         ) (_: { })
         // lib.mapAttrs' (
           name: unit: lib.nameValuePair "services/${name}/smtp-password" { restartUnits = [ unit ]; }
-        ) smtpConsumers;
+        ) smtpConsumers
+        // lib.mapAttrs' (
+          name: _:
+          lib.nameValuePair "services/${name}/oidc-client-secret" {
+            restartUnits = [ "${name}-setup.service" ];
+          }
+        ) oidcApps;
 
       sops.templates."navidrome-env" = {
         content =
