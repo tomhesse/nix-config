@@ -703,18 +703,19 @@ in
       };
 
       sops.secrets =
+        let
+          restartOn =
+            unit: names:
+            lib.genAttrs names (_: {
+              restartUnits = [ unit ];
+            });
+        in
         lib.genAttrs (
           [
             "services/jellyfin/admin-password"
             "services/jellyfin/api-key"
             "services/jellyfin/ldap-password"
-            "services/jellyfin/mdblist-api-key"
             "services/jellyfin/moonbase-webhook-secret"
-            "services/jellyfin/opensubtitles-password"
-            "services/jellyfin/opensubtitles-username"
-            "services/jellyfin/subdl-api-key"
-            "services/jellyfin/subsource-api-key"
-            "services/jellyfin/tmdb-api-key"
             "services/navidrome/admin-password"
             "services/navidrome/lastfm-api-key"
             "services/navidrome/lastfm-api-secret"
@@ -728,17 +729,29 @@ in
             "services/${name}/api-key"
             "services/${name}/oidc-client-secret-digest"
           ]) (lib.attrNames oidcApps)
-          ++ map (name: "services/prowlarr/indexers/${name}") [
+        ) (_: { })
+        // restartOn "jellyfin-plugins.service" [
+          "services/jellyfin/mdblist-api-key"
+          "services/jellyfin/opensubtitles-password"
+          "services/jellyfin/opensubtitles-username"
+          "services/jellyfin/subdl-api-key"
+          "services/jellyfin/subsource-api-key"
+          "services/jellyfin/tmdb-api-key"
+        ]
+        // restartOn "prowlarr-indexers.service" (
+          map (name: "services/prowlarr/indexers/${name}") [
             "althub"
             "drunkenslug"
             "ninjacentral"
             "nzbgeek"
           ]
-          ++ lib.concatMap (name: [
+        )
+        // restartOn "sabnzbd.service" (
+          lib.concatMap (name: [
             "services/sabnzbd/servers/${name}/username"
             "services/sabnzbd/servers/${name}/password"
           ]) usenetServers
-        ) (_: { })
+        )
         // lib.mapAttrs' (
           name: unit: lib.nameValuePair "services/${name}/smtp-password" { restartUnits = [ unit ]; }
         ) smtpConsumers
