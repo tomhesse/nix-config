@@ -387,6 +387,11 @@ in
             serverName = "Shrimpflix";
             metadataCountryCode = "DE";
             trickplayOptions.enableKeyFrameOnlyExtraction = true;
+
+            pluginRepositories.Chaosflix = {
+              url = "https://raw.githubusercontent.com/praetorianer777/chaosflix-jellyfin/2bbb2f1eaec5952874a465d4187a461e61d1df70/manifest.json";
+              hash = "sha256-+P4Hh3TDL/Fitr9uQzHTwIvKoZZbNC1xo0NnG18/cfA=";
+            };
           };
 
           encoding = {
@@ -456,6 +461,16 @@ in
             Trakt.enable = true;
 
             "File Transformation".enable = true;
+
+            Chaosflix = {
+              enable = true;
+
+              package = inputs.nixflix.lib.jellyfinPlugins.fromRepo {
+                repository = "Chaosflix";
+                version = "0.4.0.0";
+                hash = "sha256-qEZkpbgL2TrU91ffEQKE1oXI72pxEWgEuJikCt6D1hQ=";
+              };
+            };
 
             Moonbase = {
               enable = true;
