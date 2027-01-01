@@ -59,7 +59,7 @@
         channels = [
           {
             number = "1";
-            name = "Comedy";
+            name = "Shrimp House Comedy";
             config = "${channel}";
             tvg_id = tvgId;
             group = "ErsatzTV";
