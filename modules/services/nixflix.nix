@@ -246,6 +246,18 @@ in
         ];
       };
 
+      smtpConsumers =
+        lib.genAttrs (
+          [
+            "prowlarr"
+            "seerr"
+          ]
+          ++ lib.attrNames oidcApps
+        ) (name: "${name}-notifications.service")
+        // {
+          sabnzbd = "sabnzbd.service";
+        };
+
       arrEmail =
         name:
         {
@@ -690,47 +702,47 @@ in
         "_".extraConfig = lib.mkForce "";
       };
 
-      sops.secrets = lib.genAttrs (
-        [
-          "services/jellyfin/admin-password"
-          "services/jellyfin/api-key"
-          "services/jellyfin/ldap-password"
-          "services/jellyfin/mdblist-api-key"
-          "services/jellyfin/moonbase-webhook-secret"
-          "services/jellyfin/opensubtitles-password"
-          "services/jellyfin/opensubtitles-username"
-          "services/jellyfin/subdl-api-key"
-          "services/jellyfin/subsource-api-key"
-          "services/jellyfin/tmdb-api-key"
-          "services/navidrome/admin-password"
-          "services/navidrome/lastfm-api-key"
-          "services/navidrome/lastfm-api-secret"
-          "services/navidrome/password-encryption-key"
-          "services/prowlarr/api-key"
-          "services/prowlarr/smtp-password"
-          "services/sabnzbd/api-key"
-          "services/sabnzbd/nzb-key"
-          "services/sabnzbd/smtp-password"
-          "services/seerr/api-key"
-          "services/seerr/smtp-password"
-        ]
-        ++ lib.concatMap (name: [
-          "services/${name}/api-key"
-          "services/${name}/oidc-client-secret"
-          "services/${name}/oidc-client-secret-digest"
-          "services/${name}/smtp-password"
-        ]) (lib.attrNames oidcApps)
-        ++ map (name: "services/prowlarr/indexers/${name}") [
-          "althub"
-          "drunkenslug"
-          "ninjacentral"
-          "nzbgeek"
-        ]
-        ++ lib.concatMap (name: [
-          "services/sabnzbd/servers/${name}/username"
-          "services/sabnzbd/servers/${name}/password"
-        ]) usenetServers
-      ) (_: { });
+      sops.secrets =
+        lib.genAttrs (
+          [
+            "services/jellyfin/admin-password"
+            "services/jellyfin/api-key"
+            "services/jellyfin/ldap-password"
+            "services/jellyfin/mdblist-api-key"
+            "services/jellyfin/moonbase-webhook-secret"
+            "services/jellyfin/opensubtitles-password"
+            "services/jellyfin/opensubtitles-username"
+            "services/jellyfin/subdl-api-key"
+            "services/jellyfin/subsource-api-key"
+            "services/jellyfin/tmdb-api-key"
+            "services/navidrome/admin-password"
+            "services/navidrome/lastfm-api-key"
+            "services/navidrome/lastfm-api-secret"
+            "services/navidrome/password-encryption-key"
+            "services/prowlarr/api-key"
+            "services/sabnzbd/api-key"
+            "services/sabnzbd/nzb-key"
+            "services/seerr/api-key"
+          ]
+          ++ lib.concatMap (name: [
+            "services/${name}/api-key"
+            "services/${name}/oidc-client-secret"
+            "services/${name}/oidc-client-secret-digest"
+          ]) (lib.attrNames oidcApps)
+          ++ map (name: "services/prowlarr/indexers/${name}") [
+            "althub"
+            "drunkenslug"
+            "ninjacentral"
+            "nzbgeek"
+          ]
+          ++ lib.concatMap (name: [
+            "services/sabnzbd/servers/${name}/username"
+            "services/sabnzbd/servers/${name}/password"
+          ]) usenetServers
+        ) (_: { })
+        // lib.mapAttrs' (
+          name: unit: lib.nameValuePair "services/${name}/smtp-password" { restartUnits = [ unit ]; }
+        ) smtpConsumers;
 
       sops.templates."navidrome-env" = {
         content =
