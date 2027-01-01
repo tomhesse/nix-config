@@ -103,7 +103,7 @@ in
       sops.secrets = {
         "services/immich/oidc-client-secret" = { };
         "services/immich/oidc-client-secret-digest" = { };
-        "services/immich/smtp-password" = { };
+        "services/immich/smtp-password".restartUnits = [ "immich-server.service" ];
       };
     };
 }
