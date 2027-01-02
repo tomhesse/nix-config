@@ -56,6 +56,6 @@
         };
       };
 
-      sops.secrets.${passwordSecret} = { };
+      sops.secrets.${passwordSecret}.restartUnits = [ "samba-${user}-password.service" ];
     };
 }

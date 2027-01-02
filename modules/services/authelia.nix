@@ -322,7 +322,12 @@ in
             };
           in
           {
-            "services/authelia/ldap-password" = autheliaSecret;
+            "services/authelia/ldap-password" = autheliaSecret // {
+              restartUnits = [
+                unit
+                "lldap-bootstrap.service"
+              ];
+            };
             "services/authelia/reset-jwt-secret" = autheliaSecret;
             "services/authelia/session-secret" = autheliaSecret;
             "services/authelia/smtp-password" = autheliaSecret;
