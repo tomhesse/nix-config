@@ -713,23 +713,33 @@ in
         lib.genAttrs (
           [
             "services/jellyfin/admin-password"
-            "services/jellyfin/api-key"
-            "services/jellyfin/ldap-password"
-            "services/jellyfin/moonbase-webhook-secret"
             "services/navidrome/admin-password"
             "services/navidrome/lastfm-api-key"
             "services/navidrome/lastfm-api-secret"
             "services/navidrome/password-encryption-key"
-            "services/prowlarr/api-key"
-            "services/sabnzbd/api-key"
-            "services/sabnzbd/nzb-key"
-            "services/seerr/api-key"
           ]
-          ++ lib.concatMap (name: [
-            "services/${name}/api-key"
-            "services/${name}/oidc-client-secret-digest"
-          ]) (lib.attrNames oidcApps)
+          ++ map (name: "services/${name}/oidc-client-secret-digest") (lib.attrNames oidcApps)
         ) (_: { })
+        // lib.listToAttrs (
+          map (name: lib.nameValuePair "services/${name}/api-key" { restartUnits = [ "${name}.service" ]; }) (
+            [
+              "jellyfin"
+              "prowlarr"
+              "seerr"
+            ]
+            ++ lib.attrNames oidcApps
+          )
+        )
+        // {
+          "services/jellyfin/ldap-password".restartUnits = [
+            "jellyfin-plugins.service"
+            "lldap-bootstrap.service"
+          ];
+          "services/jellyfin/moonbase-webhook-secret".restartUnits = [
+            "jellyfin-plugins.service"
+            "seerr-notifications.service"
+          ];
+        }
         // restartOn "jellyfin-plugins.service" [
           "services/jellyfin/mdblist-api-key"
           "services/jellyfin/opensubtitles-password"
@@ -747,7 +757,11 @@ in
           ]
         )
         // restartOn "sabnzbd.service" (
-          lib.concatMap (name: [
+          [
+            "services/sabnzbd/api-key"
+            "services/sabnzbd/nzb-key"
+          ]
+          ++ lib.concatMap (name: [
             "services/sabnzbd/servers/${name}/username"
             "services/sabnzbd/servers/${name}/password"
           ]) usenetServers
